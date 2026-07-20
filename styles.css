@@ -242,7 +242,7 @@ input.name:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 2px rgba(1
 .pcard.over{box-shadow:0 0 0 2px var(--green)}
 .pcard{position:relative;cursor:grab;width:100%;background:#fff;border:1px solid var(--board-edge);box-shadow:var(--shadow);padding:6%;display:flex;flex-direction:column;border-top:6px solid var(--red)}
 .pc-logo{position:absolute;top:14px;right:14px;width:64px;height:64px;object-fit:contain;z-index:2;pointer-events:none;opacity:.95}
-.pc-space{flex:1;min-height:1.4in}
+.pc-space{flex:1;min-height:3.2in}
 td.mh{font-weight:800;font-size:17px}
 td.sub{font-size:11.5px}
 #masterTable{min-width:720px}
@@ -286,7 +286,7 @@ td.sub{font-size:11.5px}
   body.printcards .cards{display:block;margin:0;gap:0}
   body.printcards .pc-tools{display:none !important}
   body.printcards .pcard{
-    width:5in;height:5in;
+    width:5in;height:7in;
     margin:0 auto;padding:0.32in;
     border:1px solid #999;border-top:6px solid var(--red);box-shadow:none;
     break-after:page;page-break-after:always;
