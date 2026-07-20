@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F&amp;H Scramble — Tee Sheet &amp; Scoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">F&amp;H Golf Course · Fleming, Colorado · Four-person scramble</p>
+  <h1 class="title" id="evtName" contenteditable="true" spellcheck="false">F&amp;H Scramble</h1>
+  <div class="mast-meta">
+    <span>Teams <b id="mTeams">11</b></span>
+    <span>Rounds <b>2 × 9</b></span>
+    <span>Par <b>36 · 36 · 72</b></span>
+    <span>R1 <b class="tee-w">White</b></span>
+    <span>R2 <b class="tee-b">Blue</b></span>
+    <span>Ladies <b class="tee-r">Red, both rounds</b></span>
+    <span>Date <b contenteditable="true" spellcheck="false" id="evtDate">—</b></span>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tab-tee"   aria-selected="true"  aria-controls="p-tee">Tee sheet</button>
+  <button role="tab" id="tab-card"  aria-selected="false" aria-controls="p-card">Scorecard</button>
+  <button role="tab" id="tab-board" aria-selected="false" aria-controls="p-board">Leaderboard</button>
+  <button role="tab" id="tab-teams" aria-selected="false" aria-controls="p-teams">Teams</button>
+  <button role="tab" id="tab-fees"  aria-selected="false" aria-controls="p-fees">Entry fees</button>
+  <button role="tab" id="tab-pins"  aria-selected="false" aria-controls="p-pins">Pin prizes</button>
+  <button role="tab" id="tab-carts" aria-selected="false" aria-controls="p-carts">Carts</button>
+</nav>
+
+<section id="p-tee" role="tabpanel" aria-labelledby="tab-tee">
+  <h2 class="sec">Starting positions</h2>
+  <div class="rsw" id="teeRounds"></div>
+  <p class="note">Two teams to a tee, side by side. Tick players off as they pay and set how many carts each team brings. Drag a team card onto another to swap them, or tap one then tap the other. Each round keeps its own order.</p>
+  <div class="splitbox">
+    <span class="splitlab">Tees per hole — tap to cycle</span>
+    <div class="splittoggles" id="splitToggles"></div>
+    <span class="splitcount" id="splitCount"></span>
+  </div>
+  <div class="sheet" id="teeSheet"></div>
+  <div class="teetotals" id="teeTotals"></div>
+  <div class="bar">
+    <button class="act" id="btnShuffle">Shuffle this round</button>
+    <button class="act" id="btnCopyR1">Copy round 1 order to round 2</button>
+    <button class="act" id="btnReverse">Reverse round 1 for round 2</button>
+  </div>
+</section>
+
+<section id="p-card" role="tabpanel" aria-labelledby="tab-card" hidden>
+  <h2 class="sec">Enter scores</h2>
+  <div class="rsw" id="cardRounds"></div>
+  <div class="redrule" id="cardTeeLine"></div>
+  <p class="note">One team score per hole — the scramble total. Leave blank for holes not yet played. Par is F&amp;H's card and stays editable if the pro shop plays it differently.</p>
+  <div class="tscroll"><table id="cardTable"></table></div>
+  <div class="bar"><button class="act" id="btnClear">Clear this round's scores</button></div>
+</section>
+
+<section id="p-board" role="tabpanel" aria-labelledby="tab-board" hidden>
+  <h2 class="sec">Live standings — gross, 18 holes</h2>
+  <p class="note">Ranked on the two-round total against par through completed holes. Ties share a position. R1 and R2 columns show each nine against par 36.</p>
+  <div class="tscroll"><table class="lb" id="lbTable"></table></div>
+</section>
+
+<section id="p-teams" role="tabpanel" aria-labelledby="tab-teams" hidden>
+  <h2 class="sec">Team roster</h2>
+  <p class="note">Four players per team. Tick <b>Red</b> for anyone playing the red tees and <b>Paid</b> as entry fees come in — both ride through the whole tournament.</p>
+  <div class="teamlist" id="teamList"></div>
+</section>
+
+<section id="p-fees" role="tabpanel" aria-labelledby="tab-fees" hidden>
+  <h2 class="sec">Entry fees</h2>
+  <div class="feeset">
+    <label for="feeAmt">Fee</label>
+    <span>$</span><input type="number" id="feeAmt" min="0" step="1" value="100">
+    <label for="feeBasis">per</label>
+    <select id="feeBasis"><option value="player" selected>player</option><option value="team">team</option></select>
+    <span class="feenote">Mulligans $10 each &middot; one per round &middot; max 2 per player, 8 per team</span>
+  </div>
+  <div class="money" id="moneyStats"></div>
+  <h2 class="sec">Outstanding</h2>
+  <p class="note">Everyone who hasn't been marked paid. Tick them off on the Teams tab and they drop off this list.</p>
+  <div class="tscroll"><table id="oweTable"></table></div>
+</section>
+
+
+<section id="p-pins" role="tabpanel" aria-labelledby="tab-pins" hidden>
+  <h2 class="sec">Prize list</h2>
+  <p class="note">Prize, the business putting it up, and who brought it in. Assign one to a hole below and the card fills itself in.</p>
+  <div class="prizeadd">
+    <input type="text" id="prizeIn" placeholder="Prize" aria-label="Prize">
+    <input type="text" id="sponsorIn" placeholder="Sponsor / business" aria-label="Sponsor">
+    <input type="text" id="contactIn" placeholder="Donated by" aria-label="Donated by">
+    <button class="act" id="btnAddPrize">Add prize</button>
+  </div>
+  <div class="prizelist" id="prizeList"></div>
+
+  <h2 class="sec" style="margin-top:26px">Master list</h2>
+  <p class="note">All nine holes, one line each. Print this for the scorer's table and the clubhouse wall.</p>
+  <div class="bar" style="margin-top:0;border:0;padding-top:0">
+    <button class="act" id="btnPrintList">Print master list</button>
+  </div>
+  <h3 class="mastertitle" id="masterTitle"></h3>
+  <div class="tscroll" id="masterWrap"><table id="masterTable"></table></div>
+
+  <h2 class="sec" style="margin-top:26px">Cards</h2>
+  <p class="note">One 5&Prime; &times; 5&Prime; card per hole, one per sheet. Pick the prize for each hole from its dropdown &mdash; the sponsor and donor come with it. Drag one card onto another to swap their prizes.</p>
+  <div class="bar" style="margin-top:0;border:0;padding-top:0">
+    <button class="act primary" id="btnPrintCards">Print cards only</button>
+    <button class="act" id="btnAddCard">Add another card</button>
+  </div>
+  <datalist id="contestOpts">
+    <option value="Closest in 2"></option>
+    <option value="Closest to the pin"></option>
+    <option value="Closest in 3"></option>
+    <option value="Longest drive"></option>
+    <option value="Longest drive — ladies"></option>
+    <option value="Longest putt"></option>
+    <option value="Closest to the line"></option>
+    <option value="Straightest drive"></option>
+  </datalist>
+  <div class="cards" id="cardDeck"></div>
+</section>
+
+<section id="p-carts" role="tabpanel" aria-labelledby="tab-carts" hidden>
+  <h2 class="sec">Carts</h2>
+  <p class="note">Two carts per team, one for each pair. Two carts per team. Set how many each team is bringing themselves — 0, 1 or 2. Whatever is left over is what you rent.</p>
+  <div class="money" id="cartStats"></div>
+  <h2 class="sec">Rentals to arrange</h2>
+  <div class="tscroll"><table id="cartTable"></table></div>
+</section>
+
+<div class="bar">
+  <button class="act primary" id="btnSaveNow">Save now</button>
+  <button class="act" id="btnReload">Reload from Airtable</button>
+  <button class="act" id="btnPrint">Print</button>
+  <button class="act" id="btnExport">Download backup</button>
+  <button class="act" id="btnImport">Restore backup</button>
+  <input type="file" id="fileIn" accept="application/json" hidden>
+</div>
+<p class="saveline" id="saveline">Changes save to Airtable automatically.</p>
+<p class="syncstatus" id="syncStatus">Starting…</p>
+
+</div>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>
