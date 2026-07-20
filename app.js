@@ -121,15 +121,15 @@ const relClass = (n,p) => (!p||n===0) ? "even" : (n<0?"under":"over");
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const prevHole = n => Number(n)===1 ? 9 : Number(n)-1;
 const yardTot = t => TEES[t].reduce((a,b)=>a+b,0);
-const order = () => state.starts[teeRound];
+const order = () => state.starts[0];
 const money = n => "$"+n.toLocaleString("en-US");
 
 /* ---------- switches ---------- */
 function renderSwitches(){
-  [["teeRounds",teeRound],["cardRounds",cardRound]].forEach(([id,active])=>{
-    document.getElementById(id).innerHTML = ROUND_TEE.map((tee,r)=>
-      `<button data-r="${r}" data-sw="${id}" aria-pressed="${active===r}">Round ${r+1} · ${tee}</button>`).join("");
-  });
+  const el = document.getElementById("cardRounds");
+  if(!el) return;
+  el.innerHTML = ROUND_TEE.map((tee,r)=>
+    `<button data-r="${r}" data-sw="cardRounds" aria-pressed="${cardRound===r}">Round ${r+1} · ${tee}</button>`).join("");
 }
 
 /* ---------- tee sheet ---------- */
@@ -557,9 +557,8 @@ document.addEventListener("dragend", ()=>{
 document.addEventListener("click", e=>{
   const sw=e.target.closest(".rsw button");
   if(sw){
-    const r=+sw.dataset.r;
-    if(sw.dataset.sw==="teeRounds"){ teeRound=r; picked=null; renderSwitches(); renderTee(); }
-    else { cardRound=r; renderSwitches(); renderCard(); }
+    cardRound = +sw.dataset.r;
+    renderSwitches(); renderCard();
     return;
   }
   if(e.target.closest(".slotpick")) return;
@@ -694,16 +693,11 @@ document.querySelectorAll('[role="tab"]').forEach(btn=>{
 });
 
 /* ---------- actions ---------- */
-document.getElementById("btnShuffle").addEventListener("click",()=>{
+document.getElementById("btnShuffle")?.addEventListener("click",()=>{
   const o=order();
   for(let i=o.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [o[i],o[j]]=[o[j],o[i]]; }
-  picked=null; renderTee(); flash("Round "+(teeRound+1)+" starting holes redrawn.");
-});
-document.getElementById("btnCopyR1").addEventListener("click",()=>{
-  state.starts[1]=[...state.starts[0]]; picked=null; renderTee(); flash("Round 2 now matches round 1.");
-});
-document.getElementById("btnReverse").addEventListener("click",()=>{
-  state.starts[1]=[...state.starts[0]].reverse(); picked=null; renderTee(); flash("Round 2 order reversed from round 1.");
+  state.starts[1] = [...state.starts[0]];
+  picked=null; renderTee(); flash("Starting positions redrawn.");
 });
 document.getElementById("btnClear").addEventListener("click",()=>{
   state.teams.forEach(t=>t.scores[cardRound]=Array(HOLES).fill(null));
