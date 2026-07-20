@@ -406,6 +406,15 @@ body:not(.admin) input.par:hover{border-color:transparent}
 body:not(.admin) .prizetag button[data-rm],
 body:not(.admin) .acard .ac-rm{display:none}
 
+/* P&L expense rows */
+input.expname,input.expamt{width:100%;padding:6px 8px;font-family:var(--sans);font-size:13.5px;border:1px solid transparent;background:transparent;color:var(--marker);border-radius:2px}
+input.expname:hover,input.expamt:hover{border-color:var(--rule)}
+input.expname:focus,input.expamt:focus{outline:0;border-color:var(--green);background:#fff;box-shadow:0 0 0 2px rgba(11,122,75,.15)}
+input.expamt{text-align:right;font-family:var(--mono);font-weight:700;color:var(--red);max-width:120px}
+button.expdel{appearance:none;border:0;background:none;color:var(--marker-soft);cursor:pointer;font-family:var(--mono);font-size:16px;line-height:1;padding:2px 6px;border-radius:2px}
+button.expdel:hover{color:var(--red);background:#FAEDEC}
+#expTable tr.expfoot td{background:#F5F6F4;border-top:2px solid var(--marker)}
+
 /* auction cards */
 .auctionlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:6px}
 .acard{background:#fff;border:1px solid var(--board-edge);box-shadow:var(--shadow);padding:12px 14px;border-left:4px solid var(--red);display:flex;align-items:flex-start;gap:10px}

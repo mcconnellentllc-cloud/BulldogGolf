@@ -46,7 +46,17 @@ const state = {
     scores:[Array(HOLES).fill(null),Array(HOLES).fill(null)]
   })),
   starts:[ [...Array(22).keys()], [...Array(22).keys()] ],
-  auction:[]
+  auction:[],
+  expenses:[
+    {desc:"Course",     amount:1200},
+    {desc:"Trophies",   amount:330},
+    {desc:"Balls",      amount:600},
+    {desc:"Auctioneer", amount:200},
+    {desc:"Carts",      amount:300},
+    {desc:"Food",       amount:110},
+    {desc:"Flags",      amount:0},
+    {desc:"Koozies",    amount:0}
+  ]
 };
 const SEED = [
   ["Jared Firme","Kyle McConnell","Doug Carper","Jon Vance"],
@@ -480,6 +490,66 @@ window.renderCarts = function renderCarts(){
     `<thead><tr><th class="team">Team</th><th class="team">Players</th><th>Rentals</th></tr></thead><tbody>${
       rows || '<tr><td colspan="3" class="left" style="color:var(--green);font-weight:700">No rentals needed — every team is bringing their own.</td></tr>'}</tbody>`;
 }
+function plUpdateTotals(){
+  const expTotal = state.expenses.reduce((a,e)=>a+(Number(e.amount)||0),0);
+  const foot = document.querySelector("#expTable .expfoot .owe");
+  if(foot) foot.textContent = money(expTotal);
+  const netEl = document.getElementById("plNet");
+  if(!netEl) return;
+  const rosterCount = state.teams.reduce((a,t)=>a+roster(t).length,0);
+  const paidPlayers = state.teams.reduce((a,t)=>a+paidCount(t),0);
+  const mullRevenue = fieldMulls() * MULL_FEE;
+  const revenueProjected = rosterCount * state.fee + mullRevenue;
+  const revenueCollected = paidPlayers * state.fee + mullRevenue;
+  const netProjected = revenueProjected - expTotal;
+  const netCollected = revenueCollected - expTotal;
+  const netClass = n => n >= 0 ? "in" : "owed";
+  netEl.innerHTML = `
+    <div class="stat ${netClass(netProjected)}"><div class="k">Net (projected)</div><div class="v">${money(netProjected)}</div></div>
+    <div class="stat ${netClass(netCollected)}"><div class="k">Net (collected)</div><div class="v">${money(netCollected)}</div></div>
+    <div class="stat owed"><div class="k">Total expenses</div><div class="v">${money(expTotal)}</div></div>`;
+}
+
+window.renderPL = function renderPL(){
+  const wrap = document.getElementById("plRevenue");
+  if(!wrap) return;
+  const rosterCount = state.teams.reduce((a,t)=>a+roster(t).length,0);
+  const paidPlayers = state.teams.reduce((a,t)=>a+paidCount(t),0);
+  const entryProjected = rosterCount * state.fee;
+  const entryCollected = paidPlayers * state.fee;
+  const mullRevenue = fieldMulls() * MULL_FEE;
+  const revenueProjected = entryProjected + mullRevenue;
+  const revenueCollected = entryCollected + mullRevenue;
+  const expenseTotal = state.expenses.reduce((a,e)=>a+(Number(e.amount)||0),0);
+  const netProjected = revenueProjected - expenseTotal;
+  const netCollected = revenueCollected - expenseTotal;
+
+  wrap.innerHTML = `
+    <div class="stat in"><div class="k">Entry projected</div><div class="v">${money(entryProjected)}</div></div>
+    <div class="stat"><div class="k">Entry collected</div><div class="v">${money(entryCollected)}</div></div>
+    <div class="stat in"><div class="k">Mulligan money</div><div class="v">${money(mullRevenue)}</div></div>
+    <div class="stat in"><div class="k">Total revenue (projected)</div><div class="v">${money(revenueProjected)}</div></div>`;
+
+  const rows = state.expenses.length
+    ? state.expenses.map((e,i)=>`<tr>
+        <td class="left"><input class="expname" data-eidx="${i}" value="${esc(e.desc||"")}" placeholder="Description"></td>
+        <td class="owe" style="text-align:right;padding-right:14px"><input class="expamt" data-eidx="${i}" type="number" step="0.01" value="${Number(e.amount)||0}" aria-label="Amount"></td>
+        <td><button class="expdel" data-erm="${i}" aria-label="Remove expense" title="Remove">&times;</button></td>
+      </tr>`).join("")
+    : `<tr><td colspan="3" class="left" style="color:var(--marker-soft);font-style:italic;padding:14px">No expenses logged yet.</td></tr>`;
+  document.getElementById("expTable").innerHTML =
+    `<thead><tr><th class="team">Description</th><th style="text-align:right;padding-right:14px">Amount</th><th style="width:44px"></th></tr></thead>
+     <tbody>${rows}
+       <tr class="expfoot"><td class="team" style="font-weight:800">Total expenses</td><td class="owe" style="text-align:right;padding-right:14px;font-weight:800">${money(expenseTotal)}</td><td></td></tr>
+     </tbody>`;
+
+  const netClass = n => n >= 0 ? "in" : "owed";
+  document.getElementById("plNet").innerHTML = `
+    <div class="stat ${netClass(netProjected)}"><div class="k">Net (projected)</div><div class="v">${money(netProjected)}</div></div>
+    <div class="stat ${netClass(netCollected)}"><div class="k">Net (collected)</div><div class="v">${money(netCollected)}</div></div>
+    <div class="stat owed"><div class="k">Total expenses</div><div class="v">${money(expenseTotal)}</div></div>`;
+}
+
 function renderAuction(){
   const el = document.getElementById("auctionList");
   if(!el) return;
@@ -496,7 +566,7 @@ function renderAuction(){
 }
 window.renderAuction = renderAuction;
 
-window.renderAll = function renderAll(){ renderSwitches(); renderTee(); renderCard(); renderBoard(); renderTeams(); renderFees(); renderPrizes(); renderMaster(); renderCards(); renderSplits(); renderCarts(); renderAuction(); }
+window.renderAll = function renderAll(){ renderSwitches(); renderTee(); renderCard(); renderBoard(); renderTeams(); renderFees(); renderPrizes(); renderMaster(); renderCards(); renderSplits(); renderCarts(); renderAuction(); renderPL(); }
 
 function swapSlots(i,j){
   if(!isAdmin()) return;
@@ -585,6 +655,8 @@ document.addEventListener("click", e=>{
   if(rm){ state.prizes.splice(+rm.dataset.rm,1); renderPrizes(); renderCards(); return; }
   const arm=e.target.closest("[data-arm]");
   if(arm){ state.auction.splice(+arm.dataset.arm,1); renderAuction(); return; }
+  const erm=e.target.closest("[data-erm]");
+  if(erm){ state.expenses.splice(+erm.dataset.erm,1); renderPL(); return; }
   const cs=e.target.closest(".cartset");
   if(cs){
     const v=+cs.dataset.v;
@@ -615,12 +687,12 @@ document.addEventListener("change", e=>{
     const pl=state.teams[+mf.dataset.t].players[+mf.dataset.p];
     if(!pl.mull) pl.mull=[false,false];
     pl.mull[+mf.dataset.m]=mf.checked;
-    renderTee(); renderTeams(); renderFees(); return;
+    renderTee(); renderTeams(); renderFees(); renderPL(); return;
   }
   const cb=e.target.closest(".pflag");
   if(cb){
     state.teams[+cb.dataset.t].players[+cb.dataset.p][cb.dataset.f]=cb.checked;
-    renderTee(); renderTeams(); renderFees(); return;
+    renderTee(); renderTeams(); renderFees(); renderPL(); return;
   }
   const cp=e.target.closest(".cprize");
   if(cp){
@@ -653,7 +725,7 @@ document.addEventListener("input", e=>{
     state.teams[+el.dataset.t].players[+el.dataset.p].n=el.value;
     const fromTee = el.classList.contains("tmc-pname");
     if(!fromTee) renderTee();
-    renderBoard(); updateChips(); renderFees();
+    renderBoard(); updateChips(); renderFees(); plUpdateTotals();
   } else if(el.classList.contains("ccontest")){
     state.cards[+el.dataset.c].contest=el.value;
     const t=el.closest(".pcard").querySelector(".pc-contest");
@@ -664,7 +736,14 @@ document.addEventListener("input", e=>{
     state.cards[+el.dataset.c].sponsor=el.value;
     paintCard(+el.dataset.c);
   } else if(el.id==="feeAmt"){
-    const n=parseFloat(el.value); state.fee=isNaN(n)?0:n; renderFees();
+    const n=parseFloat(el.value); state.fee=isNaN(n)?0:n; renderFees(); renderPL();
+  } else if(el.classList.contains("expname")){
+    state.expenses[+el.dataset.eidx].desc = el.value;
+    queueSave();
+  } else if(el.classList.contains("expamt")){
+    const n=parseFloat(el.value); state.expenses[+el.dataset.eidx].amount = isNaN(n)?0:n;
+    plUpdateTotals();
+    queueSave();
   } else if(el.id==="evtName"){
     state.event=el.textContent.trim();
     document.querySelectorAll(".pc-rail").forEach(r=>{
@@ -750,6 +829,19 @@ function addAuction(){
 document.getElementById("btnAddAuction")?.addEventListener("click",addAuction);
 ["auctionItemIn","auctionSponsorIn","auctionContactIn"].forEach(id=>
   document.getElementById(id)?.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addAuction(); }}));
+
+function addExpense(){
+  const d=document.getElementById("expDesc"), a=document.getElementById("expAmt");
+  const desc=d.value.trim();
+  const amt=parseFloat(a.value);
+  if(!desc && isNaN(amt)){ d.focus(); return; }
+  state.expenses.push({desc, amount:isNaN(amt)?0:amt});
+  d.value=""; a.value=""; d.focus();
+  renderPL();
+}
+document.getElementById("btnAddExpense")?.addEventListener("click",addExpense);
+["expDesc","expAmt"].forEach(id=>
+  document.getElementById(id)?.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addExpense(); }}));
 document.getElementById("btnAddCard").addEventListener("click",()=>{
   state.cards.push({hole:1,contest:"",prize:"",sponsor:"",contact:""}); renderCards(); flash("Card added.");
 });
@@ -836,6 +928,12 @@ function hydrate(d){
   state.auction = Array.isArray(d.auction)
     ? d.auction.map(a => ({item:(a&&a.item)||"", sponsor:(a&&a.sponsor)||"", contact:(a&&a.contact)||""}))
     : [];
+
+  // Only overwrite expenses if the loaded state actually has an expenses field;
+  // otherwise keep whatever the initial state seeded so first-run doesn't blank the sheet.
+  if(Array.isArray(d.expenses)){
+    state.expenses = d.expenses.map(e => ({desc:(e&&e.desc)||"", amount:Number(e&&e.amount)||0}));
+  }
 
   state.teams = d.teams.map(t => {
     let sc = t.scores;
@@ -930,7 +1028,7 @@ function queueSave(){
 }
 
 /* every mutation funnels through the existing render calls, so hook those */
-["renderTee","renderCard","renderBoard","renderTeams","renderFees","renderMaster","renderCarts","paintCard","renderSplits","renderAuction"]
+["renderTee","renderCard","renderBoard","renderTeams","renderFees","renderMaster","renderCarts","paintCard","renderSplits","renderAuction","renderPL"]
   .forEach(fn => {
     const orig = window[fn];
     if(typeof orig !== "function") return;
