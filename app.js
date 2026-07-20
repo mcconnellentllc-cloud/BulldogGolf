@@ -765,7 +765,7 @@ document.getElementById("btnPrintCards").addEventListener("click",()=>{
   document.body.classList.add("printcards");
   const styleEl = document.createElement("style");
   styleEl.id = "printcards-page";
-  styleEl.textContent = "@page{size:letter landscape;margin:0.4in}";
+  styleEl.textContent = "@page{size:letter portrait;margin:0.4in}";
   document.head.appendChild(styleEl);
   const off=()=>{
     document.body.classList.remove("printcards");
