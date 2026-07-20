@@ -267,7 +267,6 @@ window.renderTeams = function renderTeams(){
     const pls = t.players.map((p,pi)=>`
       <div class="prow">
         <input class="name pname" data-t="${i}" data-p="${pi}" value="${esc(p.n)}" placeholder="Player ${pi+1} — TBD" aria-label="Team ${num2(i)} player ${pi+1}">
-        <label class="tog red"><input type="checkbox" class="pflag" data-f="red" data-t="${i}" data-p="${pi}" ${p.red?"checked":""}> Red</label>
         <label class="tog paid"><input type="checkbox" class="pflag" data-f="paid" data-t="${i}" data-p="${pi}" ${p.paid?"checked":""}> Paid</label>
         <span class="mullset">
           ${[0,1].map(mi=>`<label class="mull${(p.mull&&p.mull[mi])?" on":""}"><input type="checkbox" class="mullflag" data-t="${i}" data-p="${pi}" data-m="${mi}" ${(p.mull&&p.mull[mi])?"checked":""} aria-label="Team ${num2(i)} player ${pi+1} round ${mi+1} mulligan"><span>${mi===0?"R1":"R2"}</span></label>`).join("")}
