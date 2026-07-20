@@ -12,6 +12,10 @@
 </head>
 <body>
 
+<button type="button" id="adminGate" class="adminlogo" title="Admin" aria-label="Admin portal">
+  <img src="/images/logo.png" alt="" onerror="this.style.display='none'">
+</button>
+
 <div class="herobar" aria-hidden="true">
   <div class="herobar-inner">
     <span class="herobar-word">Haxtun Bulldogs</span>
@@ -56,12 +60,12 @@
 <nav class="tabs" role="tablist">
   <button role="tab" id="tab-tee"   aria-selected="true"  aria-controls="p-tee">Tee sheet</button>
   <button role="tab" id="tab-rules" aria-selected="false" aria-controls="p-rules">Rules</button>
-  <button role="tab" id="tab-card"  aria-selected="false" aria-controls="p-card">Scorecard</button>
+  <button role="tab" id="tab-card"  class="admin-only" aria-selected="false" aria-controls="p-card">Scorecard</button>
   <button role="tab" id="tab-board" aria-selected="false" aria-controls="p-board">Leaderboard</button>
-  <button role="tab" id="tab-teams" aria-selected="false" aria-controls="p-teams">Teams</button>
-  <button role="tab" id="tab-fees"  aria-selected="false" aria-controls="p-fees">Entry fees</button>
-  <button role="tab" id="tab-pins"  aria-selected="false" aria-controls="p-pins">Pin prizes</button>
-  <button role="tab" id="tab-carts" aria-selected="false" aria-controls="p-carts">Carts</button>
+  <button role="tab" id="tab-teams" class="admin-only" aria-selected="false" aria-controls="p-teams">Teams</button>
+  <button role="tab" id="tab-fees"  class="admin-only" aria-selected="false" aria-controls="p-fees">Entry fees</button>
+  <button role="tab" id="tab-pins"  class="admin-only" aria-selected="false" aria-controls="p-pins">Pin prizes</button>
+  <button role="tab" id="tab-carts" class="admin-only" aria-selected="false" aria-controls="p-carts">Carts</button>
 </nav>
 
 <section id="p-tee" role="tabpanel" aria-labelledby="tab-tee">
@@ -74,8 +78,8 @@
     <span class="splitcount" id="splitCount"></span>
   </div>
   <div class="sheet" id="teeSheet"></div>
-  <div class="teetotals" id="teeTotals"></div>
-  <div class="bar">
+  <div class="teetotals admin-only" id="teeTotals"></div>
+  <div class="bar admin-only">
     <button class="act" id="btnShuffle">Shuffle this round</button>
     <button class="act" id="btnCopyR1">Copy round 1 order to round 2</button>
     <button class="act" id="btnReverse">Reverse round 1 for round 2</button>
@@ -241,7 +245,7 @@
   <div class="tscroll"><table id="cartTable"></table></div>
 </section>
 
-<div class="bar">
+<div class="bar admin-only">
   <button class="act primary" id="btnSaveNow">Save now</button>
   <button class="act" id="btnReload">Reload from Airtable</button>
   <button class="act" id="btnPrint">Print</button>
@@ -249,8 +253,9 @@
   <button class="act" id="btnImport">Restore backup</button>
   <input type="file" id="fileIn" accept="application/json" hidden>
 </div>
-<p class="saveline" id="saveline">Changes save to Airtable automatically.</p>
-<p class="syncstatus" id="syncStatus">Starting…</p>
+<p class="saveline admin-only" id="saveline">Changes save to Airtable automatically.</p>
+<p class="syncstatus admin-only" id="syncStatus">Starting…</p>
+<p class="publichint" aria-live="polite">Public view. Tap the badge in the corner for admin.</p>
 
 </div>
 

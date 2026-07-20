@@ -170,17 +170,18 @@ window.renderTee = function renderTee(){
       const missing = SQUAD - rs.length;
       const owed = rs.filter(pl=>!pl.paid).length;
       const cartsNeeded = t.carts.filter(c=>!c).length;
-      const plist = t.players.map((pl,pi)=> pl.n.trim()
-        ? `<div class="tmc-row"><label class="tmc-pl${pl.paid?" ispaid":""}">
-             <input type="checkbox" class="pflag" data-f="paid" data-t="${ti}" data-p="${pi}" ${pl.paid?"checked":""} aria-label="${esc(pl.n)} paid">
-             <span>${esc(pl.n)}${pl.red?' <b class="tee-r">R</b>':''}</span>
-           </label>
-           <span class="mullset">
-             ${[0,1].map(mi=>`<label class="mull${(pl.mull&&pl.mull[mi])?" on":""}" title="${mi===0?"Round 1":"Round 2"} mulligan &mdash; $${MULL_FEE}">
-               <input type="checkbox" class="mullflag" data-t="${ti}" data-p="${pi}" data-m="${mi}" ${(pl.mull&&pl.mull[mi])?"checked":""} aria-label="${esc(pl.n)} round ${mi+1} mulligan">
-               <span>${mi===0?"R1":"R2"}</span></label>`).join("")}
-           </span></div>`
-        : `<div class="tmc-row"><div class="tmc-pl blank"><span>Player ${pi+1} &mdash; TBD</span></div></div>`).join("");
+      const plist = t.players.map((pl,pi)=>{
+        const filled = !!pl.n.trim();
+        const nameLabel = filled ? pl.n : `Player ${pi+1}`;
+        return `<div class="tmc-row${filled?"":" blank"}">
+          <input type="checkbox" class="pflag" data-f="paid" data-t="${ti}" data-p="${pi}" ${pl.paid?"checked":""} aria-label="${esc(nameLabel)} paid">
+          <input class="tmc-pname pname${pl.paid?" ispaid":""}" data-t="${ti}" data-p="${pi}" value="${esc(pl.n)}" placeholder="Player ${pi+1} &mdash; TBD" aria-label="${esc(nameLabel)} name">
+          ${pl.red?'<b class="tmc-red" title="Red tees">R</b>':''}
+          <span class="mullset">
+            ${[0,1].map(mi=>`<label class="mull${(pl.mull&&pl.mull[mi])?" on":""}" title="${mi===0?"Round 1":"Round 2"} mulligan &mdash; $${MULL_FEE}"><input type="checkbox" class="mullflag" data-t="${ti}" data-p="${pi}" data-m="${mi}" ${(pl.mull&&pl.mull[mi])?"checked":""} aria-label="${esc(nameLabel)} round ${mi+1} mulligan"><span>${mi===0?"R1":"R2"}</span></label>`).join("")}
+          </span>
+        </div>`;
+      }).join("");
       cards.push(`<div class="tmc${picked===pos?" picked":""}" draggable="true" data-i="${pos}" tabindex="0" role="button" aria-label="${label(t)} on hole ${sLab}. Activate to pick up, then activate another card to swap.">
         <div class="tmc-head">
           <span class="tmc-no">${label(t)}</span>
@@ -489,6 +490,7 @@ window.renderCarts = function renderCarts(){
 window.renderAll = function renderAll(){ renderSwitches(); renderTee(); renderCard(); renderBoard(); renderTeams(); renderFees(); renderPrizes(); renderMaster(); renderCards(); renderSplits(); renderCarts(); }
 
 function swapSlots(i,j){
+  if(!isAdmin()) return;
   if(i===j||i==null||j==null) return;
   const o = order(); [o[i],o[j]]=[o[j],o[i]]; renderTee();
 }
@@ -579,9 +581,10 @@ document.addEventListener("click", e=>{
     state.teams[+cs.dataset.t].carts = [v>=1, v>=2];
     renderTee(); renderTeams(); renderCarts(); return;
   }
-  if(e.target.closest(".tmc-pl, .tmc-carts, .mull")) return;
+  if(e.target.closest(".tmc-pl, .tmc-carts, .mull, .tmc-pname, .mullset, .tmc input")) return;
   const seat=e.target.closest(".tmc");
   if(seat){
+    if(!isAdmin()) return;
     const i=+seat.dataset.i;
     const t=state.teams[order()[i]];
     if(picked===null){ picked=i; renderTee(); flash("Picked up "+(t?label(t):"open spot")+" — tap another spot to swap."); }
@@ -636,7 +639,9 @@ document.addEventListener("input", e=>{
     refreshTotals();
   } else if(el.classList.contains("pname")){
     state.teams[+el.dataset.t].players[+el.dataset.p].n=el.value;
-    renderTee(); renderBoard(); updateChips(); renderFees();
+    const fromTee = el.classList.contains("tmc-pname");
+    if(!fromTee) renderTee();
+    renderBoard(); updateChips(); renderFees();
   } else if(el.classList.contains("ccontest")){
     state.cards[+el.dataset.c].contest=el.value;
     const t=el.closest(".pcard").querySelector(".pc-contest");
@@ -748,7 +753,10 @@ renderAll();
    PERSISTENCE — Airtable via /api/state, with local fallback
    ============================================================ */
 const LS_KEY = "fh-scramble-state";
+const ADMIN_PASSWORD = "BulldogGolf"; // change here — match Vercel EDIT_PASSWORD if you want server-side gating too
+const ADMIN_KEY = "fh-scramble-admin";
 let syncTimer = null, syncing = false, dirty = false, lastSaved = null;
+const isAdmin = () => document.body.classList.contains("admin");
 
 function setStatus(msg, kind){
   const el = document.getElementById("syncStatus");
@@ -840,6 +848,7 @@ async function loadState(){
 }
 
 async function saveState(){
+  if(!isAdmin()) return;
   if(syncing){ dirty = true; return; }
   syncing = true; dirty = false;
   setStatus("Saving…");
@@ -847,9 +856,17 @@ async function saveState(){
   try {
     const r = await fetch("/api/state", {
       method: "PUT",
-      headers: {"Content-Type": "application/json"},
+      headers: {
+        "Content-Type": "application/json",
+        "x-edit-password": sessionStorage.getItem(ADMIN_KEY) || ""
+      },
       body: JSON.stringify({data: state})
     });
+    if(r.status === 401){
+      exitAdmin();
+      setStatus("Admin session rejected — signed out", "bad");
+      return;
+    }
     if(!r.ok) throw new Error("HTTP " + r.status);
     lastSaved = new Date();
     setStatus("Saved " + lastSaved.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}), "ok");
@@ -862,6 +879,7 @@ async function saveState(){
 }
 
 function queueSave(){
+  if(!isAdmin()) return;
   cacheLocal();
   setStatus("Unsaved changes");
   clearTimeout(syncTimer);
@@ -901,5 +919,58 @@ document.getElementById("fileIn")?.addEventListener("change", e => {
   };
   rd.readAsText(f); e.target.value = "";
 });
+
+/* ============================================================
+   ADMIN PORTAL — click the corner logo to sign in / out
+   ============================================================ */
+function applyAdminUI(){
+  const admin = isAdmin();
+  const nm = document.getElementById("evtName");
+  const dt = document.getElementById("evtDate");
+  if(nm) nm.contentEditable = admin ? "true" : "false";
+  if(dt) dt.contentEditable = admin ? "true" : "false";
+}
+function enterAdmin(pw){
+  document.body.classList.add("admin");
+  sessionStorage.setItem(ADMIN_KEY, pw);
+  applyAdminUI();
+  renderTee();
+  flash("Admin mode on.");
+}
+function exitAdmin(){
+  document.body.classList.remove("admin");
+  sessionStorage.removeItem(ADMIN_KEY);
+  applyAdminUI();
+  picked = null;
+  const current = document.querySelector('[role="tab"][aria-selected="true"]');
+  if(current && current.classList.contains("admin-only")){
+    document.getElementById("tab-board")?.click();
+  }
+  renderTee();
+  flash("Signed out.");
+}
+document.getElementById("adminGate")?.addEventListener("click", () => {
+  if(isAdmin()){
+    if(confirm("Sign out of admin?")) exitAdmin();
+    return;
+  }
+  const pw = prompt("Admin password");
+  if(pw == null) return;
+  if(pw === ADMIN_PASSWORD){
+    enterAdmin(pw);
+  } else {
+    alert("Wrong password.");
+  }
+});
+
+// Restore admin mode from sessionStorage if the password matches.
+if(sessionStorage.getItem(ADMIN_KEY) === ADMIN_PASSWORD){
+  document.body.classList.add("admin");
+}
+applyAdminUI();
+// Public visitors land on the leaderboard instead of the tee sheet by default.
+if(!isAdmin()){
+  document.getElementById("tab-board")?.click();
+}
 
 loadState();
