@@ -105,6 +105,7 @@ const teamPaid = t => { const r=roster(t); return r.length>0 && r.every(p=>p.pai
 const mullOf = p => (p.mull||[]).filter(Boolean).length;
 const teamMulls = t => roster(t).reduce((a,p)=>a+mullOf(p),0);
 const fieldMulls = () => state.teams.reduce((a,t)=>a+teamMulls(t),0);
+const teamTake = t => paidCount(t) * state.fee + teamMulls(t) * MULL_FEE;
 
 const parTotal = () => state.par.reduce((s,n)=>s+(n||0),0);
 const played = (t,r) => t.scores[r].filter(s=>s!==null).length;
@@ -297,27 +298,30 @@ window.renderTeams = function renderTeams(){
         <span class="tnum"><small>Team</small>${num2(i)}</span>
         <span class="chips">
           <span class="chip ${n===SQUAD?"ok":"short"}" data-role="cnt">${n}/${SQUAD}</span>
-          <span class="chip ${(n&&pd===n)?"ok":"short"}" data-role="pd">${pd}/${n||SQUAD} paid</span>
           <span class="chip" data-role="ml" style="color:var(--marker-soft);background:#F2F4F2">${teamMulls(t)} mull</span>
         </span>
       </div>
       <div class="plist">${pls}</div>
       <div class="cartrow">
+        <span class="cartneed ${(2-t.carts.filter(Boolean).length)?"bad":"good"}">${(2-t.carts.filter(Boolean).length)?(2-t.carts.filter(Boolean).length)+" to rent":"no rental"}</span>
         <span class="cartlab">Own carts</span>
         <span class="cartpick">
           ${[0,1,2].map(v=>`<button type="button" class="cartset${t.carts.filter(Boolean).length===v?" on":""}" data-t="${i}" data-v="${v}" aria-pressed="${t.carts.filter(Boolean).length===v}">${v}</button>`).join("")}
         </span>
-        <span class="cartneed ${(2-t.carts.filter(Boolean).length)?"bad":"good"}">${(2-t.carts.filter(Boolean).length)?(2-t.carts.filter(Boolean).length)+" to rent":"no rental"}</span>
+        <span class="teamtake" data-role="take" title="Entry fees + mulligans">${money(teamTake(t))}</span>
       </div>
     </div>`;
   }).join("");
 }
 function updateChips(){
   document.querySelectorAll("#teamList .tcard").forEach((c,i)=>{
-    const t = state.teams[i], n = roster(t).length, pd = paidCount(t);
-    const a = c.querySelector('[data-role="cnt"]'), b = c.querySelector('[data-role="pd"]');
-    a.textContent = n+"/"+SQUAD; a.className = "chip "+(n===SQUAD?"ok":"short");
-    b.textContent = pd+"/"+(n||SQUAD)+" paid"; b.className = "chip "+((n&&pd===n)?"ok":"short");
+    const t = state.teams[i], n = roster(t).length;
+    const a = c.querySelector('[data-role="cnt"]');
+    if(a){ a.textContent = n+"/"+SQUAD; a.className = "chip "+(n===SQUAD?"ok":"short"); }
+    const ml = c.querySelector('[data-role="ml"]');
+    if(ml) ml.textContent = teamMulls(t)+" mull";
+    const take = c.querySelector('[data-role="take"]');
+    if(take) take.textContent = money(teamTake(t));
   });
 }
 
