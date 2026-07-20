@@ -277,6 +277,9 @@
   <div class="tscroll"><table id="cartTable"></table></div>
 </section>
 
+<div class="bar sharebar">
+  <button class="act primary" id="btnShare">Share this site &middot; QR</button>
+</div>
 <div class="bar admin-only">
   <button class="act primary" id="btnSaveNow">Save now</button>
   <button class="act" id="btnReload">Reload from Airtable</button>
@@ -288,6 +291,19 @@
 <p class="saveline admin-only" id="saveline">Changes save to Airtable automatically.</p>
 <p class="syncstatus admin-only" id="syncStatus">Starting…</p>
 <p class="publichint" aria-live="polite">Public view. Tap the badge in the corner for admin.</p>
+
+<div class="qrmodal" id="qrModal" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="qr-inner">
+    <button type="button" class="qr-close" id="qrClose" aria-label="Close">&times;</button>
+    <h3 id="qrTitle">Share this site</h3>
+    <img class="qr-image" id="qrImage" alt="QR code for the site URL">
+    <div class="qr-url" id="qrUrl"></div>
+    <div class="qr-actions">
+      <button type="button" class="act" id="qrCopy">Copy link</button>
+      <button type="button" class="act primary" id="qrShare">Share&hellip;</button>
+    </div>
+  </div>
+</div>
 
 </div>
 

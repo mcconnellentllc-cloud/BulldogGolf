@@ -1114,4 +1114,40 @@ if(!isAdmin()){
   document.getElementById("tab-board")?.click();
 }
 
+/* ---- Share this site + QR modal ---- */
+function shareUrl(){ return location.origin + location.pathname; }
+function openQR(){
+  const url = shareUrl();
+  const img = document.getElementById("qrImage");
+  if(img) img.src = "https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=8&data=" + encodeURIComponent(url);
+  const u = document.getElementById("qrUrl"); if(u) u.textContent = url;
+  const m = document.getElementById("qrModal"); if(m){ m.hidden = false; }
+}
+function closeQR(){
+  const m = document.getElementById("qrModal"); if(m){ m.hidden = true; }
+}
+document.getElementById("btnShare")?.addEventListener("click", openQR);
+document.getElementById("qrClose")?.addEventListener("click", closeQR);
+document.getElementById("qrModal")?.addEventListener("click", e => { if(e.target.id === "qrModal") closeQR(); });
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    const m = document.getElementById("qrModal");
+    if(m && !m.hidden) closeQR();
+  }
+});
+document.getElementById("qrCopy")?.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(shareUrl()); flash("Link copied to clipboard."); }
+  catch(err){ flash("Copy failed — long-press the URL to select."); }
+});
+document.getElementById("qrShare")?.addEventListener("click", async () => {
+  const url = shareUrl();
+  const title = (state.event || "F&H Scramble") + " — Haxtun Bulldogs";
+  if(navigator.share){
+    try { await navigator.share({title, url}); } catch(err){}
+  } else {
+    try { await navigator.clipboard.writeText(url); flash("Link copied — paste to share."); }
+    catch(err){ flash("Share not supported in this browser."); }
+  }
+});
+
 loadState();

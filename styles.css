@@ -406,6 +406,19 @@ body:not(.admin) input.par:hover{border-color:transparent}
 body:not(.admin) .prizetag button[data-rm],
 body:not(.admin) .acard .ac-rm{display:none}
 
+/* share bar + QR modal */
+.sharebar{margin-top:22px}
+.qrmodal{position:fixed;inset:0;background:rgba(15,17,18,.72);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.qrmodal[hidden]{display:none}
+.qr-inner{background:#fff;padding:26px 24px 22px;border-top:6px solid var(--red);max-width:400px;width:100%;text-align:center;position:relative;box-shadow:0 8px 40px rgba(0,0,0,.35)}
+.qr-close{position:absolute;top:6px;right:10px;background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:var(--marker-soft);padding:4px 10px;border-radius:2px}
+.qr-close:hover{color:var(--red);background:#FAEDEC}
+.qr-inner h3{font-family:var(--sans);font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin:0 0 4px}
+.qr-image{width:260px;height:260px;max-width:100%;display:block;margin:14px auto 10px;background:#F5F6F4;border:1px solid var(--board-edge)}
+.qr-url{font-family:var(--mono);font-size:11.5px;color:var(--marker-soft);word-break:break-all;margin:6px 0 14px;letter-spacing:.02em}
+.qr-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media print{.sharebar,.qrmodal{display:none !important}}
+
 /* P&L expense rows */
 input.expname,input.expamt{width:100%;padding:6px 8px;font-family:var(--sans);font-size:13.5px;border:1px solid transparent;background:transparent;color:var(--marker);border-radius:2px}
 input.expname:hover,input.expamt:hover{border-color:var(--rule)}
