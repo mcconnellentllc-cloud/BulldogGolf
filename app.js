@@ -462,13 +462,12 @@ window.renderCarts = function renderCarts(){
   const rows = state.teams.map((t,i)=>{
     const n = t.carts.filter(c=>!c).length;
     if(!n) return "";
-    const who = t.carts.map((c,k)=>c?null:(k===0?"Pair 1":"Pair 2")).filter(Boolean).join(", ");
     const names = roster(t).map(p=>esc(p.n)).join(", ") || "—";
-    return `<tr><td class="team">Team ${num2(i)}</td><td class="left">${names}</td><td class="owe">${n}</td><td class="left">${who}</td></tr>`;
+    return `<tr><td class="team">Team ${num2(i)}</td><td class="left">${names}</td><td class="owe">${n}</td></tr>`;
   }).filter(Boolean).join("");
   document.getElementById("cartTable").innerHTML =
-    `<thead><tr><th class="team">Team</th><th class="team">Players</th><th>Rentals</th><th class="team">Which pair</th></tr></thead><tbody>${
-      rows || '<tr><td colspan="4" class="left" style="color:var(--green);font-weight:700">No rentals needed — every team is bringing their own.</td></tr>'}</tbody>`;
+    `<thead><tr><th class="team">Team</th><th class="team">Players</th><th>Rentals</th></tr></thead><tbody>${
+      rows || '<tr><td colspan="3" class="left" style="color:var(--green);font-weight:700">No rentals needed — every team is bringing their own.</td></tr>'}</tbody>`;
 }
 function renderAuction(){
   const el = document.getElementById("auctionList");
