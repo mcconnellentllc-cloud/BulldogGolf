@@ -410,14 +410,12 @@ window.paintCard = function paintCard(ci){
   const h = Math.min(Math.max(c.hole,1),HOLES);
   const q = sel => el.querySelector(sel);
   const ct = q(".pc-contest");
-  ct.textContent = c.contest || "To be set";
-  ct.className = "pc-contest" + (c.contest ? "" : " blank");
+  if(ct){ ct.textContent = c.contest || "Contest TBD"; ct.className = "pc-contest" + (c.contest ? "" : " blank"); }
   const pz = q(".pc-prize");
-  pz.textContent = c.prize || "To be set";
-  pz.className = "pc-prize" + (c.prize ? "" : " blank");
-  q(".pc-credit").innerHTML =
-    [c.sponsor?esc(c.sponsor):"", c.contact?"Donated by "+esc(c.contact):""].filter(Boolean).join(" &nbsp;&middot;&nbsp; ");
-  q(".pc-hole b").textContent = h;
+  if(pz){ pz.textContent = c.prize || "Prize TBD"; pz.className = "pc-prize" + (c.prize ? "" : " blank"); }
+  const sp = q(".pc-sponsor"); if(sp) sp.textContent = c.sponsor || "";
+  const dn = q(".pc-donor"); if(dn) dn.textContent = c.contact ? "Donated by " + c.contact : "";
+  const hb = q(".pc-hole b"); if(hb) hb.textContent = h;
   renderMaster();
 }
 function renderCards(){
@@ -432,18 +430,18 @@ function renderCards(){
       <img class="pc-logo" src="/images/R.png" alt="" onerror="this.style.display='none'">
       <div class="pc-rail">${esc(ev)}${dt?" &middot; "+esc(dt):""} &middot; F&amp;H Golf Course</div>
 
-      <div class="pc-hole"><span>Hole</span><b>${h}</b></div>
-
-      <div class="pc-block">
-        <div class="pc-lab">Contest</div>
-        <div class="pc-contest${c.contest?"":" blank"}">${c.contest?esc(c.contest):"To be set"}</div>
+      <div class="pc-holeline">
+        <div class="pc-hole"><span>Hole</span><b>${h}</b></div>
+        <div class="pc-contest${c.contest?"":" blank"}">${c.contest?esc(c.contest):"Contest TBD"}</div>
       </div>
 
       <div class="pc-block">
-        <div class="pc-lab">Prize</div>
-        <div class="pc-prize${c.prize?"":" blank"}">${c.prize?esc(c.prize):"To be set"}</div>
-        <div class="pc-credit">${[c.sponsor?esc(c.sponsor):"", c.contact?"Donated by "+esc(c.contact):""].filter(Boolean).join(" &nbsp;&middot;&nbsp; ")}</div>
+        <div class="pc-prize${c.prize?"":" blank"}">${c.prize?esc(c.prize):"Prize TBD"}</div>
       </div>
+
+      <div class="pc-thanks">Thank you</div>
+      <div class="pc-sponsor">${c.sponsor?esc(c.sponsor):""}</div>
+      <div class="pc-donor">${c.contact?"Donated by "+esc(c.contact):""}</div>
 
       <div class="pc-space" aria-hidden="true"></div>
 
