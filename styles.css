@@ -419,6 +419,42 @@ body:not(.admin) .acard .ac-rm{display:none}
 .qr-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @media print{.sharebar,.qrmodal{display:none !important}}
 
+/* To-do checklist */
+.todolist{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.todo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border:1px solid var(--board-edge);box-shadow:var(--shadow);padding:8px 12px;border-left:4px solid var(--red)}
+.todo.done{border-left-color:var(--green);background:#F5FBF7}
+.todo.done .todotext{text-decoration:line-through;color:var(--marker-soft)}
+.todo-check{flex:none;display:flex;align-items:center}
+.todo-check input{width:18px;height:18px;margin:0;accent-color:var(--green);cursor:pointer}
+.todotext{flex:1;min-width:180px;border:1px solid transparent;background:transparent;font-family:var(--sans);font-size:14px;padding:4px 8px;border-radius:2px;color:var(--marker)}
+.todotext:hover{border-color:var(--rule)}
+.todotext:focus{outline:0;border-color:var(--green);background:#fff;box-shadow:0 0 0 2px rgba(11,122,75,.15)}
+.todo-rm{appearance:none;border:0;background:none;color:var(--marker-soft);cursor:pointer;font-family:var(--mono);font-size:16px;line-height:1;padding:2px 6px;border-radius:2px;flex:none}
+.todo-rm:hover{color:var(--red);background:#FAEDEC}
+.todo-people{flex-basis:100%;margin-left:30px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+.todo-person{min-width:130px;padding:5px 8px;font-size:12.5px;border:1px solid var(--rule);border-radius:2px;background:#fff;font-family:var(--sans)}
+.todo-person:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 2px rgba(11,122,75,.15)}
+.todostats{font-family:var(--mono);font-size:12px;color:var(--marker-soft);margin-top:10px;letter-spacing:.06em}
+
+/* Menu grid */
+.mealgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.mealstat{background:#fff;border:1px solid var(--board-edge);box-shadow:var(--shadow);padding:11px 13px;border-left:3px solid var(--red)}
+.mealstat.total{border-left-color:var(--green);background:#F5FBF7}
+.mealstat.supplied{border-left-color:var(--green);background:#FDFCF3}
+.mealstat .mealk{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--marker-soft);margin-bottom:4px}
+.mealstat .mealv{font-family:var(--sans);font-weight:800;font-size:22px;line-height:1.1;letter-spacing:-.02em}
+.mealstat .mealv.smpl{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.06em}
+
+/* Thank you page */
+.thanksadd{display:flex;gap:8px;margin-bottom:10px}
+.thanksadd input{flex:1;min-width:180px;padding:8px 10px;font-family:var(--sans);font-size:14px;border:1px solid var(--board-edge);border-radius:2px;background:#fff}
+.thanksadd input:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 2px rgba(11,122,75,.15)}
+.thankslist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.thankchip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--board-edge);box-shadow:var(--shadow);padding:8px 12px;font-size:14px;font-weight:700;border-left:3px solid var(--red)}
+.thankchip b{font-weight:800}
+.thankrm{appearance:none;border:0;background:none;color:var(--marker-soft);cursor:pointer;font-family:var(--mono);font-size:15px;line-height:1;padding:2px 4px;border-radius:2px}
+.thankrm:hover{color:var(--red);background:#FAEDEC}
+
 /* P&L expense rows */
 input.expname,input.expamt{width:100%;padding:6px 8px;font-family:var(--sans);font-size:13.5px;border:1px solid transparent;background:transparent;color:var(--marker);border-radius:2px}
 input.expname:hover,input.expamt:hover{border-color:var(--rule)}

@@ -66,7 +66,9 @@
   <button role="tab" id="tab-pl"      class="admin-only" aria-selected="false" aria-controls="p-pl">P&amp;L</button>
   <button role="tab" id="tab-pins"    aria-selected="false" aria-controls="p-pins">Pin prizes</button>
   <button role="tab" id="tab-auction" aria-selected="false" aria-controls="p-auction">Auction</button>
+  <button role="tab" id="tab-thanks"  aria-selected="false" aria-controls="p-thanks">Thank you</button>
   <button role="tab" id="tab-carts"   class="admin-only" aria-selected="false" aria-controls="p-carts">Carts</button>
+  <button role="tab" id="tab-todo"    class="admin-only" aria-selected="false" aria-controls="p-todo">To-do</button>
 </nav>
 
 <section id="p-tee" role="tabpanel" aria-labelledby="tab-tee">
@@ -269,12 +271,53 @@
   <div class="auctionlist" id="auctionList"></div>
 </section>
 
+<section id="p-thanks" role="tabpanel" aria-labelledby="tab-thanks" hidden>
+  <h2 class="sec">Thank you</h2>
+  <p class="note">The businesses, families, and volunteers who make the F&amp;H Scramble a real fundraiser for Haxtun Bulldog football. If we forgot you, an admin can add you below.</p>
+
+  <h2 class="sec" style="margin-top:22px">Sponsors</h2>
+  <div class="thanksadd admin-only">
+    <input type="text" id="thanksSponIn" placeholder="Sponsor name" aria-label="Sponsor">
+    <button class="act" id="btnAddSpon">Add sponsor</button>
+  </div>
+  <div class="thankslist" id="sponsorsList"></div>
+
+  <h2 class="sec" style="margin-top:22px">Donors</h2>
+  <div class="thanksadd admin-only">
+    <input type="text" id="thanksDonIn" placeholder="Donor name" aria-label="Donor">
+    <button class="act" id="btnAddDon">Add donor</button>
+  </div>
+  <div class="thankslist" id="donorsList"></div>
+
+  <h2 class="sec" style="margin-top:22px">Organizers &amp; volunteers</h2>
+  <div class="thanksadd admin-only">
+    <input type="text" id="thanksOrgIn" placeholder="Name" aria-label="Organizer">
+    <button class="act" id="btnAddOrg">Add name</button>
+  </div>
+  <div class="thankslist" id="organizersList"></div>
+</section>
+
 <section id="p-carts" role="tabpanel" aria-labelledby="tab-carts" hidden>
   <h2 class="sec">Carts</h2>
   <p class="note">Two carts per team, one for each pair. Set how many each team is bringing themselves — 0, 1 or 2. Whatever is left over is what you rent.</p>
   <div class="money" id="cartStats"></div>
   <h2 class="sec">Rentals to arrange</h2>
   <div class="tscroll"><table id="cartTable"></table></div>
+</section>
+
+<section id="p-todo" role="tabpanel" aria-labelledby="tab-todo" hidden>
+  <h2 class="sec">Checklist</h2>
+  <p class="note">Tick things off as they get done. Add whatever comes to mind &mdash; edit inline, drop the &times; to remove.</p>
+  <div class="prizeadd">
+    <input type="text" id="todoIn" placeholder="Add a task" aria-label="New task">
+    <button class="act" id="btnAddTodo">Add task</button>
+  </div>
+  <div class="todolist" id="todoList"></div>
+  <p class="todostats" id="todoStats"></p>
+
+  <h2 class="sec" style="margin-top:26px">Menu</h2>
+  <p class="note">Counts scale with the roster automatically &mdash; every named player plus 10 for workers and helpers. <b>Lunch is being paid for by Points West Community Bank.</b> Breakfast burritos supplied by Dan Firme.</p>
+  <div class="mealgrid" id="mealGrid"></div>
 </section>
 
 <div class="bar sharebar">

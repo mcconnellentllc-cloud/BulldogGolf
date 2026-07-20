@@ -56,6 +56,46 @@ const state = {
     {desc:"Food",       amount:110},
     {desc:"Flags",      amount:0},
     {desc:"Koozies",    amount:0}
+  ],
+  thanks:{
+    sponsors:[
+      "Points West Community Bank",
+      "Highway 6 Sports",
+      "Vine Print",
+      "Prairie Winds Liquor",
+      "Don's Repair",
+      "JKLM Farms",
+      "Bamford Farms",
+      "Alison Pantry"
+    ],
+    donors:[
+      "Dan Firme",
+      "Bryce Bivens",
+      "Kendra Biesemier",
+      "Don and Amanda Mavis",
+      "Jeff and Kortney Firme",
+      "Chad and Amy Bamford",
+      "Jared and Sara Firme",
+      "Brandi McConnell"
+    ],
+    organizers:[]
+  },
+  todos:[
+    {text:"Confirm final team count with the pro shop", done:false},
+    {text:"Collect all entry fees", done:false},
+    {text:"Sell mulligans at check-in", done:false},
+    {text:"Print the tee sheet", done:false},
+    {text:"Print pin prize master list", done:false},
+    {text:"Print pin prize cards (5″ x 5″, portrait)", done:false},
+    {text:"Print scorecards", done:false},
+    {text:"Circle on Hole 8 — flour, chalk marker, 10' string", done:false},
+    {text:"Put out the flags", done:false},
+    {text:"Put out the pin prizes", done:false},
+    {text:"Bulldog stencil", done:false},
+    {text:"Confirm auctioneer and set up auction table", done:false},
+    {text:"Lunch servers", done:false, people:["","","","",""]},
+    {text:"Announce winners and hand out prizes", done:false},
+    {text:"Deliver funds to Bulldog Football", done:false}
   ]
 };
 const SEED = [
@@ -550,6 +590,72 @@ window.renderPL = function renderPL(){
     <div class="stat owed"><div class="k">Total expenses</div><div class="v">${money(expenseTotal)}</div></div>`;
 }
 
+window.renderThanks = function renderThanks(){
+  const paint = (id, list, kind) => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.innerHTML = list.length
+      ? list.map((name,i)=>`<span class="thankchip">
+          <b>${esc(name)}</b>
+          <button class="thankrm admin-only" data-thanksrm="${kind}:${i}" aria-label="Remove ${esc(name)}" title="Remove">&times;</button>
+        </span>`).join("")
+      : `<span class="prizeempty">No entries yet.</span>`;
+  };
+  paint("sponsorsList", state.thanks.sponsors || [], "sponsors");
+  paint("donorsList", state.thanks.donors || [], "donors");
+  paint("organizersList", state.thanks.organizers || [], "organizers");
+}
+
+const MEALS = [
+  {name:"Breakfast burritos", supplied:"Dan Firme"},
+  {name:"Pork"},
+  {name:"Buns"},
+  {name:"Chips"},
+  {name:"Brownies"},
+  {name:"Water"}
+];
+const WORKER_MEALS = 10;
+window.renderMeal = function renderMeal(){
+  const el = document.getElementById("mealGrid");
+  if(!el) return;
+  const players = state.teams.reduce((a,t)=>a+roster(t).length,0);
+  const total = players + WORKER_MEALS;
+  const head = `
+    <div class="mealstat"><div class="mealk">Players</div><div class="mealv">${players}</div></div>
+    <div class="mealstat"><div class="mealk">Workers</div><div class="mealv">${WORKER_MEALS}</div></div>
+    <div class="mealstat total"><div class="mealk">Meals total</div><div class="mealv">${total}</div></div>`;
+  const items = MEALS.map(m => m.supplied
+    ? `<div class="mealstat supplied"><div class="mealk">${esc(m.name)}</div><div class="mealv smpl">Supplied by ${esc(m.supplied)}</div></div>`
+    : `<div class="mealstat"><div class="mealk">${esc(m.name)}</div><div class="mealv">${total}</div></div>`
+  ).join("");
+  el.innerHTML = head + items;
+}
+
+window.renderTodo = function renderTodo(){
+  const el = document.getElementById("todoList");
+  if(!el) return;
+  el.innerHTML = state.todos.length
+    ? state.todos.map((t,i)=>{
+        const people = Array.isArray(t.people) ? t.people : null;
+        const peopleHtml = people ? `<div class="todo-people">
+          ${people.map((p,pi)=>`<input class="todo-person" data-tidx="${i}" data-pidx="${pi}" value="${esc(p||"")}" placeholder="Person ${pi+1}">`).join("")}
+        </div>` : "";
+        return `<div class="todo${t.done?" done":""}" data-todo="${i}">
+          <label class="todo-check"><input type="checkbox" class="todocheck" data-tidx="${i}" ${t.done?"checked":""} aria-label="Done"></label>
+          <input class="todotext" data-tidx="${i}" value="${esc(t.text||"")}" placeholder="Task">
+          <button class="todo-rm" data-trm="${i}" aria-label="Remove task" title="Remove">&times;</button>
+          ${peopleHtml}
+        </div>`;
+      }).join("")
+    : `<p class="prizeempty">Nothing on the list yet.</p>`;
+  const stats = document.getElementById("todoStats");
+  if(stats){
+    const done = state.todos.filter(t=>t.done).length;
+    const total = state.todos.length;
+    stats.textContent = total ? `${done} of ${total} done` : "";
+  }
+}
+
 function renderAuction(){
   const el = document.getElementById("auctionList");
   if(!el) return;
@@ -566,7 +672,7 @@ function renderAuction(){
 }
 window.renderAuction = renderAuction;
 
-window.renderAll = function renderAll(){ renderSwitches(); renderTee(); renderCard(); renderBoard(); renderTeams(); renderFees(); renderPrizes(); renderMaster(); renderCards(); renderSplits(); renderCarts(); renderAuction(); renderPL(); }
+window.renderAll = function renderAll(){ renderSwitches(); renderTee(); renderCard(); renderBoard(); renderTeams(); renderFees(); renderPrizes(); renderMaster(); renderCards(); renderSplits(); renderCarts(); renderAuction(); renderPL(); renderTodo(); renderMeal(); renderThanks(); }
 
 function swapSlots(i,j){
   if(!isAdmin()) return;
@@ -657,6 +763,14 @@ document.addEventListener("click", e=>{
   if(arm){ state.auction.splice(+arm.dataset.arm,1); renderAuction(); return; }
   const erm=e.target.closest("[data-erm]");
   if(erm){ state.expenses.splice(+erm.dataset.erm,1); renderPL(); return; }
+  const trm=e.target.closest("[data-trm]");
+  if(trm){ state.todos.splice(+trm.dataset.trm,1); renderTodo(); return; }
+  const thrm=e.target.closest("[data-thanksrm]");
+  if(thrm){
+    const [kind, idx] = thrm.dataset.thanksrm.split(":");
+    if(state.thanks[kind]){ state.thanks[kind].splice(+idx,1); renderThanks(); }
+    return;
+  }
   const cs=e.target.closest(".cartset");
   if(cs){
     const v=+cs.dataset.v;
@@ -694,6 +808,19 @@ document.addEventListener("change", e=>{
     state.teams[+cb.dataset.t].players[+cb.dataset.p][cb.dataset.f]=cb.checked;
     renderTee(); renderTeams(); renderFees(); renderPL(); return;
   }
+  const tc=e.target.closest(".todocheck");
+  if(tc){
+    state.todos[+tc.dataset.tidx].done = tc.checked;
+    const row = tc.closest(".todo");
+    if(row) row.classList.toggle("done", tc.checked);
+    const stats = document.getElementById("todoStats");
+    if(stats){
+      const done = state.todos.filter(t=>t.done).length;
+      stats.textContent = state.todos.length ? `${done} of ${state.todos.length} done` : "";
+    }
+    queueSave();
+    return;
+  }
   const cp=e.target.closest(".cprize");
   if(cp){
     const ci=+cp.dataset.c, c=state.cards[ci];
@@ -725,7 +852,7 @@ document.addEventListener("input", e=>{
     state.teams[+el.dataset.t].players[+el.dataset.p].n=el.value;
     const fromTee = el.classList.contains("tmc-pname");
     if(!fromTee) renderTee();
-    renderBoard(); updateChips(); renderFees(); plUpdateTotals();
+    renderBoard(); updateChips(); renderFees(); plUpdateTotals(); renderMeal();
   } else if(el.classList.contains("ccontest")){
     state.cards[+el.dataset.c].contest=el.value;
     const t=el.closest(".pcard").querySelector(".pc-contest");
@@ -737,6 +864,14 @@ document.addEventListener("input", e=>{
     paintCard(+el.dataset.c);
   } else if(el.id==="feeAmt"){
     const n=parseFloat(el.value); state.fee=isNaN(n)?0:n; renderFees(); renderPL();
+  } else if(el.classList.contains("todotext")){
+    state.todos[+el.dataset.tidx].text = el.value;
+    queueSave();
+  } else if(el.classList.contains("todo-person")){
+    const t = state.todos[+el.dataset.tidx];
+    if(!Array.isArray(t.people)) t.people = [];
+    t.people[+el.dataset.pidx] = el.value;
+    queueSave();
   } else if(el.classList.contains("expname")){
     state.expenses[+el.dataset.eidx].desc = el.value;
     queueSave();
@@ -842,6 +977,38 @@ function addExpense(){
 document.getElementById("btnAddExpense")?.addEventListener("click",addExpense);
 ["expDesc","expAmt"].forEach(id=>
   document.getElementById(id)?.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addExpense(); }}));
+
+function addTodo(){
+  const inp = document.getElementById("todoIn");
+  const t = inp.value.trim();
+  if(!t){ inp.focus(); return; }
+  state.todos.push({text:t, done:false});
+  inp.value = ""; inp.focus();
+  renderTodo();
+}
+document.getElementById("btnAddTodo")?.addEventListener("click", addTodo);
+document.getElementById("todoIn")?.addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); addTodo(); }});
+
+function makeThankAdder(inputId, kind){
+  return () => {
+    const inp = document.getElementById(inputId);
+    const v = inp.value.trim();
+    if(!v){ inp.focus(); return; }
+    if(!Array.isArray(state.thanks[kind])) state.thanks[kind] = [];
+    state.thanks[kind].push(v);
+    inp.value = ""; inp.focus();
+    renderThanks();
+  };
+}
+const addSponsor = makeThankAdder("thanksSponIn","sponsors");
+const addDonor   = makeThankAdder("thanksDonIn","donors");
+const addOrg     = makeThankAdder("thanksOrgIn","organizers");
+document.getElementById("btnAddSpon")?.addEventListener("click", addSponsor);
+document.getElementById("btnAddDon")?.addEventListener("click", addDonor);
+document.getElementById("btnAddOrg")?.addEventListener("click", addOrg);
+document.getElementById("thanksSponIn")?.addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); addSponsor(); }});
+document.getElementById("thanksDonIn")?.addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); addDonor(); }});
+document.getElementById("thanksOrgIn")?.addEventListener("keydown", e => { if(e.key==="Enter"){ e.preventDefault(); addOrg(); }});
 document.getElementById("btnAddCard").addEventListener("click",()=>{
   state.cards.push({hole:1,contest:"",prize:"",sponsor:"",contact:""}); renderCards(); flash("Card added.");
 });
@@ -933,6 +1100,21 @@ function hydrate(d){
   // otherwise keep whatever the initial state seeded so first-run doesn't blank the sheet.
   if(Array.isArray(d.expenses)){
     state.expenses = d.expenses.map(e => ({desc:(e&&e.desc)||"", amount:Number(e&&e.amount)||0}));
+  }
+  if(Array.isArray(d.todos)){
+    state.todos = d.todos.map(t => ({
+      text:(t&&t.text)||"",
+      done:!!(t&&t.done),
+      ...(Array.isArray(t&&t.people) ? {people: t.people.map(p => (p==null?"":String(p)))} : {})
+    }));
+  }
+  if(d.thanks && typeof d.thanks === "object"){
+    const clean = arr => Array.isArray(arr) ? arr.map(v => String(v||"")).filter(Boolean) : [];
+    state.thanks = {
+      sponsors:   clean(d.thanks.sponsors),
+      donors:     clean(d.thanks.donors),
+      organizers: clean(d.thanks.organizers)
+    };
   }
 
   state.teams = d.teams.map(t => {
@@ -1028,7 +1210,7 @@ function queueSave(){
 }
 
 /* every mutation funnels through the existing render calls, so hook those */
-["renderTee","renderCard","renderBoard","renderTeams","renderFees","renderMaster","renderCarts","paintCard","renderSplits","renderAuction","renderPL"]
+["renderTee","renderCard","renderBoard","renderTeams","renderFees","renderMaster","renderCarts","paintCard","renderSplits","renderAuction","renderPL","renderTodo","renderMeal","renderThanks"]
   .forEach(fn => {
     const orig = window[fn];
     if(typeof orig !== "function") return;
