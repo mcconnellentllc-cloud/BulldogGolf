@@ -418,8 +418,6 @@ window.paintCard = function paintCard(ci){
   q(".pc-credit").innerHTML =
     [c.sponsor?esc(c.sponsor):"", c.contact?"Donated by "+esc(c.contact):""].filter(Boolean).join(" &nbsp;&middot;&nbsp; ");
   q(".pc-hole b").textContent = h;
-  q(".pc-foot").innerHTML =
-    `Par ${state.par[h-1]} &nbsp;&middot;&nbsp; Blue ${TEES.Blue[h-1]} &nbsp;&middot;&nbsp; White ${TEES.White[h-1]} &nbsp;&middot;&nbsp; Red ${TEES.Red[h-1]}`;
   renderMaster();
 }
 function renderCards(){
@@ -448,8 +446,6 @@ function renderCards(){
       </div>
 
       <div class="pc-space" aria-hidden="true"></div>
-
-      <div class="pc-foot">Par ${par} &nbsp;&middot;&nbsp; Blue ${by} &nbsp;&middot;&nbsp; White ${wy} &nbsp;&middot;&nbsp; Red ${ry}</div>
 
       <div class="pc-tools">
         <div class="pt-field wide">
@@ -767,7 +763,15 @@ document.getElementById("btnPrintList").addEventListener("click",()=>{
 });
 document.getElementById("btnPrintCards").addEventListener("click",()=>{
   document.body.classList.add("printcards");
-  const off=()=>{ document.body.classList.remove("printcards"); window.removeEventListener("afterprint",off); };
+  const styleEl = document.createElement("style");
+  styleEl.id = "printcards-page";
+  styleEl.textContent = "@page{size:letter landscape;margin:0.4in}";
+  document.head.appendChild(styleEl);
+  const off=()=>{
+    document.body.classList.remove("printcards");
+    styleEl.remove();
+    window.removeEventListener("afterprint",off);
+  };
   window.addEventListener("afterprint",off);
   window.print();
   setTimeout(off,1500);

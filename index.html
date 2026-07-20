@@ -217,25 +217,23 @@
   <h3 class="mastertitle" id="masterTitle"></h3>
   <div class="tscroll" id="masterWrap"><table id="masterTable"></table></div>
 
-  <div class="admin-only">
-    <h2 class="sec" style="margin-top:26px">Cards</h2>
-    <p class="note">One 5&Prime; &times; 5&Prime; card per hole, one per sheet. Pick the prize for each hole from its dropdown &mdash; the sponsor and donor come with it. Drag one card onto another to swap their prizes.</p>
-    <div class="bar" style="margin-top:0;border:0;padding-top:0">
-      <button class="act primary" id="btnPrintCards">Print cards only</button>
-      <button class="act" id="btnAddCard">Add another card</button>
-    </div>
-    <datalist id="contestOpts">
-      <option value="Closest in 2"></option>
-      <option value="Closest to the pin"></option>
-      <option value="Closest in 3"></option>
-      <option value="Longest drive"></option>
-      <option value="Longest drive — ladies"></option>
-      <option value="Longest putt"></option>
-      <option value="Closest to the line"></option>
-      <option value="Straightest drive"></option>
-    </datalist>
-    <div class="cards" id="cardDeck"></div>
+  <h2 class="sec admin-only" style="margin-top:26px">Cards</h2>
+  <p class="note admin-only">One 5&Prime; &times; 3.5&Prime; card per hole. Printing goes landscape letter, four cards per sheet &mdash; the dashed lines show where to cut. Pick the prize for each hole from its dropdown &mdash; the sponsor and donor come with it. Drag one card onto another to swap their prizes.</p>
+  <div class="bar admin-only" style="margin-top:0;border:0;padding-top:0">
+    <button class="act primary" id="btnPrintCards">Print cards only</button>
+    <button class="act" id="btnAddCard">Add another card</button>
   </div>
+  <datalist id="contestOpts">
+    <option value="Closest in 2"></option>
+    <option value="Closest to the pin"></option>
+    <option value="Closest in 3"></option>
+    <option value="Longest drive"></option>
+    <option value="Longest drive — ladies"></option>
+    <option value="Longest putt"></option>
+    <option value="Closest to the line"></option>
+    <option value="Straightest drive"></option>
+  </datalist>
+  <div class="cards admin-only" id="cardDeck"></div>
 </section>
 
 <section id="p-auction" role="tabpanel" aria-labelledby="tab-auction" hidden>
