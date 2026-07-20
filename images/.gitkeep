@@ -1,0 +1,6 @@
+Drop logo files here.
+
+Expected filenames used by the app:
+  logo.png     — the brand mark shown in the header (and print cards, if wired up).
+
+Anything else you drop in this folder is servable at /images/<filename>.

@@ -3,20 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>F&amp;H Scramble — Tee Sheet &amp; Scoring</title>
+<title>F&amp;H Scramble — Haxtun Bulldogs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F1112'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23C8102E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+
+<div class="herobar" aria-hidden="true">
+  <div class="herobar-inner">
+    <span class="herobar-word">Haxtun Bulldogs</span>
+    <span class="herobar-dot">•</span>
+    <span class="herobar-word">F&amp;H Scramble</span>
+    <span class="herobar-dot">•</span>
+    <span class="herobar-word">Fundraiser for Bulldog Football</span>
+    <span class="herobar-dot">•</span>
+    <span class="herobar-word">Bark loud, swing louder</span>
+    <span class="herobar-dot">•</span>
+    <span class="herobar-word">Haxtun Bulldogs</span>
+    <span class="herobar-dot">•</span>
+    <span class="herobar-word">F&amp;H Scramble</span>
+    <span class="herobar-dot">•</span>
+    <span class="herobar-word">Fundraiser for Bulldog Football</span>
+    <span class="herobar-dot">•</span>
+    <span class="herobar-word">Bark loud, swing louder</span>
+    <span class="herobar-dot">•</span>
+  </div>
+</div>
+
 <div class="wrap">
 
 <header class="mast">
-  <p class="eyebrow">F&amp;H Golf Course · Fleming, Colorado · Four-person scramble</p>
+  <div class="brand">
+    <img class="brandmark" src="/images/logo.png" alt="Haxtun Bulldogs" onerror="this.style.display='none'">
+    <span class="brandwordmark">Haxtun Bulldogs</span>
+  </div>
+  <p class="eyebrow">Fundraiser for Haxtun Bulldog Football · F&amp;H Golf Course, Fleming CO · Four-person scramble</p>
   <h1 class="title" id="evtName" contenteditable="true" spellcheck="false">F&amp;H Scramble</h1>
+  <p class="tagline">Bark loud. Swing louder. Every dollar to Bulldog football.</p>
   <div class="mast-meta">
-    <span>Teams <b id="mTeams">11</b></span>
+    <span>Teams <b id="mTeams">22</b></span>
     <span>Rounds <b>2 × 9</b></span>
     <span>Par <b>36 · 36 · 72</b></span>
     <span>R1 <b class="tee-w">White</b></span>
@@ -28,6 +56,7 @@
 
 <nav class="tabs" role="tablist">
   <button role="tab" id="tab-tee"   aria-selected="true"  aria-controls="p-tee">Tee sheet</button>
+  <button role="tab" id="tab-rules" aria-selected="false" aria-controls="p-rules">Rules</button>
   <button role="tab" id="tab-card"  aria-selected="false" aria-controls="p-card">Scorecard</button>
   <button role="tab" id="tab-board" aria-selected="false" aria-controls="p-board">Leaderboard</button>
   <button role="tab" id="tab-teams" aria-selected="false" aria-controls="p-teams">Teams</button>
@@ -51,6 +80,82 @@
     <button class="act" id="btnShuffle">Shuffle this round</button>
     <button class="act" id="btnCopyR1">Copy round 1 order to round 2</button>
     <button class="act" id="btnReverse">Reverse round 1 for round 2</button>
+  </div>
+</section>
+
+<section id="p-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+  <h2 class="sec">Where the money goes</h2>
+  <div class="cause">
+    <div class="ck">The cause</div>
+    <div class="cv">Haxtun Bulldog Football</div>
+    <div class="cd">Every dollar of entry, mulligans, and sponsorship goes back to the program — equipment, gear, travel, meals on the road. Play hard, tip well, thank the sponsors on the pin cards.</div>
+  </div>
+
+  <h2 class="sec">The format</h2>
+  <p class="note">Everything you need to know before the horn. Print, tape to the beer cart, or wave in someone's face.</p>
+  <div class="rulesgrid">
+    <div class="rule">
+      <div class="rk">Course</div>
+      <div class="rv">F&amp;H Golf Course</div>
+      <div class="rd">Fleming, CO · 9 holes · par 36<br>4-3-4-4-5-4-4-3-5</div>
+    </div>
+    <div class="rule">
+      <div class="rk">Format</div>
+      <div class="rv">4-person scramble</div>
+      <div class="rd">Gross scoring · one team score per hole</div>
+    </div>
+    <div class="rule">
+      <div class="rk">Rounds</div>
+      <div class="rv">Two, shotgun start</div>
+      <div class="rd">R1 <b class="tee-w">White</b> 3,121 yds · R2 <b class="tee-b">Blue</b> 3,236 yds<br>Ladies <b class="tee-r">Red</b> 2,645 yds — both rounds</div>
+    </div>
+    <div class="rule">
+      <div class="rk">Field</div>
+      <div class="rv">22 teams · 88 players</div>
+      <div class="rd">11 tees, two teams per tee · holes 5 &amp; 9 run a second tee (5B, 9B)</div>
+    </div>
+    <div class="rule">
+      <div class="rk">Entry fee</div>
+      <div class="rv">$100 per player</div>
+      <div class="rd">$400 per full team of four</div>
+    </div>
+    <div class="rule">
+      <div class="rk">Mulligans</div>
+      <div class="rv">$10 each · max 2 per player</div>
+      <div class="rd">One per round · eight per team</div>
+    </div>
+    <div class="rule">
+      <div class="rk">Carts</div>
+      <div class="rv">Two per team</div>
+      <div class="rd">One per pair · bring your own or rent from the pro shop</div>
+    </div>
+  </div>
+
+  <h2 class="sec">How the scramble works</h2>
+  <ul class="rulelist">
+    <li>Every player tees off. The team picks the best drive; everyone plays their next shot from within one club length of that spot, no closer to the hole.</li>
+    <li>Keep the lie: fairway stays fairway, rough stays rough, sand stays sand.</li>
+    <li>On the green, place within a putter head of the marker, no closer to the hole.</li>
+    <li>Ties, penalties, and anything weird — pro shop's call.</li>
+  </ul>
+
+  <h2 class="sec">Pin prizes</h2>
+  <p class="note">One prize per hole. Nine holes, one round of pin play — the front nine (round one) is when pin contests count.</p>
+  <div class="tscroll">
+    <table class="rules-pins">
+      <thead><tr><th>Hole</th><th>Par</th><th class="team">Contest</th></tr></thead>
+      <tbody>
+        <tr><td class="mh">1</td><td>4</td><td class="left">Closest in 2</td></tr>
+        <tr><td class="mh">2</td><td>3</td><td class="left">Closest in 1</td></tr>
+        <tr><td class="mh">3</td><td>4</td><td class="left">Longest putt</td></tr>
+        <tr><td class="mh">4</td><td>4</td><td class="left">Closest in 2</td></tr>
+        <tr><td class="mh">5</td><td>5</td><td class="left">Longest men's drive in the fairway</td></tr>
+        <tr><td class="mh">6</td><td>4</td><td class="left">Closest in 3 that is not a birdie</td></tr>
+        <tr><td class="mh">7</td><td>4</td><td class="left">Shot used closest to the bridge</td></tr>
+        <tr><td class="mh">8</td><td>3</td><td class="left">Longest ladies putt</td></tr>
+        <tr><td class="mh">9</td><td>5</td><td class="left">Longest women's drive in the fairway</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -131,7 +236,7 @@
 
 <section id="p-carts" role="tabpanel" aria-labelledby="tab-carts" hidden>
   <h2 class="sec">Carts</h2>
-  <p class="note">Two carts per team, one for each pair. Two carts per team. Set how many each team is bringing themselves — 0, 1 or 2. Whatever is left over is what you rent.</p>
+  <p class="note">Two carts per team, one for each pair. Set how many each team is bringing themselves — 0, 1 or 2. Whatever is left over is what you rent.</p>
   <div class="money" id="cartStats"></div>
   <h2 class="sec">Rentals to arrange</h2>
   <div class="tscroll"><table id="cartTable"></table></div>
