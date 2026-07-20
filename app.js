@@ -168,40 +168,19 @@ window.renderTee = function renderTee(){
           <div class="tmc-head"><span class="tmc-no">Open spot</span></div></div>`);
         continue;
       }
-      const rs = roster(t);
-      const missing = SQUAD - rs.length;
-      const owed = rs.filter(pl=>!pl.paid).length;
-      const cartsNeeded = t.carts.filter(c=>!c).length;
       const plist = t.players.map((pl,pi)=>{
         const filled = !!pl.n.trim();
         const nameLabel = filled ? pl.n : `Player ${pi+1}`;
         return `<div class="tmc-row${filled?"":" blank"}">
-          <input type="checkbox" class="pflag" data-f="paid" data-t="${ti}" data-p="${pi}" ${pl.paid?"checked":""} aria-label="${esc(nameLabel)} paid">
-          <input class="tmc-pname pname${pl.paid?" ispaid":""}" data-t="${ti}" data-p="${pi}" value="${esc(pl.n)}" placeholder="Player ${pi+1} &mdash; TBD" aria-label="${esc(nameLabel)} name">
+          <input class="tmc-pname pname" data-t="${ti}" data-p="${pi}" value="${esc(pl.n)}" placeholder="Player ${pi+1} &mdash; TBD" aria-label="${esc(nameLabel)} name">
           ${pl.red?'<b class="tmc-red" title="Red tees">R</b>':''}
-          <span class="mullset">
-            ${[0,1].map(mi=>`<label class="mull${(pl.mull&&pl.mull[mi])?" on":""}" title="${mi===0?"Round 1":"Round 2"} mulligan &mdash; $${MULL_FEE}"><input type="checkbox" class="mullflag" data-t="${ti}" data-p="${pi}" data-m="${mi}" ${(pl.mull&&pl.mull[mi])?"checked":""} aria-label="${esc(nameLabel)} round ${mi+1} mulligan"><span>${mi===0?"R1":"R2"}</span></label>`).join("")}
-          </span>
         </div>`;
       }).join("");
       cards.push(`<div class="tmc${picked===pos?" picked":""}" draggable="true" data-i="${pos}" tabindex="0" role="button" aria-label="${label(t)} on hole ${sLab}. Activate to pick up, then activate another card to swap.">
         <div class="tmc-head">
           <span class="tmc-no">${label(t)}</span>
-          <span class="tmc-flags">
-            <span class="tmc-chip ${missing?"bad":"good"}">${rs.length}/${SQUAD}</span>
-            <span class="tmc-chip ${(rs.length&&owed)||!rs.length?"bad":"good"}">${!rs.length?"no roster":owed?owed+" owe":"paid"}</span>
-            <span class="tmc-chip ${cartsNeeded?"bad":"good"}">${cartsNeeded?cartsNeeded+" rental"+(cartsNeeded>1?"s":""):"no rental"}</span>
-            <span class="tmc-chip mull">${teamMulls(t)} mull</span>
-          </span>
         </div>
         <div class="tmc-pls">${plist}</div>
-        <div class="tmc-carts">
-          <span class="cartq">Own carts</span>
-          <span class="cartpick">
-            ${[0,1,2].map(v=>`<button type="button" class="cartset${t.carts.filter(Boolean).length===v?" on":""}" data-t="${ti}" data-v="${v}" aria-pressed="${t.carts.filter(Boolean).length===v}">${v}</button>`).join("")}
-          </span>
-          <span class="cartneed ${cartsNeeded?"bad":"good"}">${cartsNeeded?cartsNeeded+" to rent":"no rental"}</span>
-        </div>
       </div>`);
     }
     return `<div class="teeline${isB?" split":""}">
