@@ -45,7 +45,8 @@ const state = {
     carts:[false,false],
     scores:[Array(HOLES).fill(null),Array(HOLES).fill(null)]
   })),
-  starts:[ [...Array(22).keys()], [...Array(22).keys()] ]
+  starts:[ [...Array(22).keys()], [...Array(22).keys()] ],
+  auction:[]
 };
 const SEED = [
   ["Jared Firme","Kyle McConnell","Doug Carper","Jon Vance"],
@@ -491,7 +492,23 @@ window.renderCarts = function renderCarts(){
     `<thead><tr><th class="team">Team</th><th class="team">Players</th><th>Rentals</th><th class="team">Which pair</th></tr></thead><tbody>${
       rows || '<tr><td colspan="4" class="left" style="color:var(--green);font-weight:700">No rentals needed — every team is bringing their own.</td></tr>'}</tbody>`;
 }
-window.renderAll = function renderAll(){ renderSwitches(); renderTee(); renderCard(); renderBoard(); renderTeams(); renderFees(); renderPrizes(); renderMaster(); renderCards(); renderSplits(); renderCarts(); }
+function renderAuction(){
+  const el = document.getElementById("auctionList");
+  if(!el) return;
+  el.innerHTML = state.auction.length
+    ? state.auction.map((a,i)=>`<div class="acard">
+        <div class="ac-body">
+          <div class="ac-item">${esc(a.item||"")}</div>
+          ${a.sponsor?`<div class="ac-sponsor">${esc(a.sponsor)}</div>`:""}
+          ${a.contact?`<div class="ac-contact">Donated by ${esc(a.contact)}</div>`:""}
+        </div>
+        <button class="ac-rm admin-only" data-arm="${i}" aria-label="Remove ${esc(a.item||'item')}" title="Remove">&times;</button>
+      </div>`).join("")
+    : `<p class="prizeempty">No auction items yet.</p>`;
+}
+window.renderAuction = renderAuction;
+
+window.renderAll = function renderAll(){ renderSwitches(); renderTee(); renderCard(); renderBoard(); renderTeams(); renderFees(); renderPrizes(); renderMaster(); renderCards(); renderSplits(); renderCarts(); renderAuction(); }
 
 function swapSlots(i,j){
   if(!isAdmin()) return;
@@ -579,6 +596,8 @@ document.addEventListener("click", e=>{
   }
   const rm=e.target.closest("[data-rm]");
   if(rm){ state.prizes.splice(+rm.dataset.rm,1); renderPrizes(); renderCards(); return; }
+  const arm=e.target.closest("[data-arm]");
+  if(arm){ state.auction.splice(+arm.dataset.arm,1); renderAuction(); return; }
   const cs=e.target.closest(".cartset");
   if(cs){
     const v=+cs.dataset.v;
@@ -723,6 +742,18 @@ function addPrize(){
 document.getElementById("btnAddPrize").addEventListener("click",addPrize);
 ["prizeIn","sponsorIn","contactIn"].forEach(id=>
   document.getElementById(id).addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addPrize(); }}));
+
+function addAuction(){
+  const it=document.getElementById("auctionItemIn"), sp=document.getElementById("auctionSponsorIn"), ct=document.getElementById("auctionContactIn");
+  const item=it.value.trim();
+  if(!item){ it.focus(); return; }
+  state.auction.push({item, sponsor:sp.value.trim(), contact:ct.value.trim()});
+  it.value=""; sp.value=""; ct.value=""; it.focus();
+  renderAuction();
+}
+document.getElementById("btnAddAuction")?.addEventListener("click",addAuction);
+["auctionItemIn","auctionSponsorIn","auctionContactIn"].forEach(id=>
+  document.getElementById(id)?.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addAuction(); }}));
 document.getElementById("btnAddCard").addEventListener("click",()=>{
   state.cards.push({hole:1,contest:"",prize:"",sponsor:"",contact:""}); renderCards(); flash("Card added.");
 });
@@ -797,6 +828,10 @@ function hydrate(d){
   state.cards = Array.isArray(d.cards) && d.cards.length
     ? d.cards.map(c => ({hole:Number(c.hole)||1, contest:c.contest||"", prize:c.prize||"", sponsor:c.sponsor||"", contact:c.contact||""}))
     : state.cards;
+
+  state.auction = Array.isArray(d.auction)
+    ? d.auction.map(a => ({item:(a&&a.item)||"", sponsor:(a&&a.sponsor)||"", contact:(a&&a.contact)||""}))
+    : [];
 
   state.teams = d.teams.map(t => {
     let sc = t.scores;
@@ -891,7 +926,7 @@ function queueSave(){
 }
 
 /* every mutation funnels through the existing render calls, so hook those */
-["renderTee","renderCard","renderBoard","renderTeams","renderFees","renderMaster","renderCarts","paintCard","renderSplits"]
+["renderTee","renderCard","renderBoard","renderTeams","renderFees","renderMaster","renderCarts","paintCard","renderSplits","renderAuction"]
   .forEach(fn => {
     const orig = window[fn];
     if(typeof orig !== "function") return;

@@ -57,14 +57,15 @@
 </header>
 
 <nav class="tabs" role="tablist">
-  <button role="tab" id="tab-tee"   aria-selected="true"  aria-controls="p-tee">Tee sheet</button>
-  <button role="tab" id="tab-rules" aria-selected="false" aria-controls="p-rules">Rules</button>
-  <button role="tab" id="tab-card"  class="admin-only" aria-selected="false" aria-controls="p-card">Scorecard</button>
-  <button role="tab" id="tab-board" aria-selected="false" aria-controls="p-board">Leaderboard</button>
-  <button role="tab" id="tab-teams" class="admin-only" aria-selected="false" aria-controls="p-teams">Teams</button>
-  <button role="tab" id="tab-fees"  class="admin-only" aria-selected="false" aria-controls="p-fees">Entry fees</button>
-  <button role="tab" id="tab-pins"  class="admin-only" aria-selected="false" aria-controls="p-pins">Pin prizes</button>
-  <button role="tab" id="tab-carts" class="admin-only" aria-selected="false" aria-controls="p-carts">Carts</button>
+  <button role="tab" id="tab-tee"     aria-selected="true"  aria-controls="p-tee">Tee sheet</button>
+  <button role="tab" id="tab-rules"   aria-selected="false" aria-controls="p-rules">Rules</button>
+  <button role="tab" id="tab-card"    aria-selected="false" aria-controls="p-card">Scorecard</button>
+  <button role="tab" id="tab-board"   aria-selected="false" aria-controls="p-board">Leaderboard</button>
+  <button role="tab" id="tab-teams"   class="admin-only" aria-selected="false" aria-controls="p-teams">Teams</button>
+  <button role="tab" id="tab-fees"    class="admin-only" aria-selected="false" aria-controls="p-fees">Entry fees</button>
+  <button role="tab" id="tab-pins"    aria-selected="false" aria-controls="p-pins">Pin prizes</button>
+  <button role="tab" id="tab-auction" aria-selected="false" aria-controls="p-auction">Auction</button>
+  <button role="tab" id="tab-carts"   class="admin-only" aria-selected="false" aria-controls="p-carts">Carts</button>
 </nav>
 
 <section id="p-tee" role="tabpanel" aria-labelledby="tab-tee">
@@ -136,8 +137,9 @@
   <h2 class="sec">How the scramble works</h2>
   <ul class="rulelist">
     <li>Every player tees off. The team picks the best drive; everyone plays their next shot from within one club length of that spot, no closer to the hole.</li>
-    <li>Keep the lie: fairway stays fairway, rough stays rough, sand stays sand.</li>
+    <li>Bump and place is allowed on every shot, anywhere on the course.</li>
     <li>On the green, place within a putter head of the marker, no closer to the hole.</li>
+    <li>Young-tree relief: if your ball ends up near a tree whose trunk is less than 4&Prime; in diameter, take two club lengths of relief, no closer to the hole. Save the saplings.</li>
     <li>Ties, penalties, and anything weird — pro shop's call.</li>
   </ul>
 
@@ -167,7 +169,7 @@
   <div class="redrule" id="cardTeeLine"></div>
   <p class="note">One team score per hole — the scramble total. Leave blank for holes not yet played. Par is F&amp;H's card and stays editable if the pro shop plays it differently.</p>
   <div class="tscroll"><table id="cardTable"></table></div>
-  <div class="bar"><button class="act" id="btnClear">Clear this round's scores</button></div>
+  <div class="bar admin-only"><button class="act" id="btnClear">Clear this round's scores</button></div>
 </section>
 
 <section id="p-board" role="tabpanel" aria-labelledby="tab-board" hidden>
@@ -200,8 +202,8 @@
 
 <section id="p-pins" role="tabpanel" aria-labelledby="tab-pins" hidden>
   <h2 class="sec">Prize list</h2>
-  <p class="note">Prize, the business putting it up, and who brought it in. Assign one to a hole below and the card fills itself in.</p>
-  <div class="prizeadd">
+  <p class="note">Prize, the business putting it up, and who brought it in.</p>
+  <div class="prizeadd admin-only">
     <input type="text" id="prizeIn" placeholder="Prize" aria-label="Prize">
     <input type="text" id="sponsorIn" placeholder="Sponsor / business" aria-label="Sponsor">
     <input type="text" id="contactIn" placeholder="Donated by" aria-label="Donated by">
@@ -217,23 +219,37 @@
   <h3 class="mastertitle" id="masterTitle"></h3>
   <div class="tscroll" id="masterWrap"><table id="masterTable"></table></div>
 
-  <h2 class="sec" style="margin-top:26px">Cards</h2>
-  <p class="note">One 5&Prime; &times; 5&Prime; card per hole, one per sheet. Pick the prize for each hole from its dropdown &mdash; the sponsor and donor come with it. Drag one card onto another to swap their prizes.</p>
-  <div class="bar" style="margin-top:0;border:0;padding-top:0">
-    <button class="act primary" id="btnPrintCards">Print cards only</button>
-    <button class="act" id="btnAddCard">Add another card</button>
+  <div class="admin-only">
+    <h2 class="sec" style="margin-top:26px">Cards</h2>
+    <p class="note">One 5&Prime; &times; 5&Prime; card per hole, one per sheet. Pick the prize for each hole from its dropdown &mdash; the sponsor and donor come with it. Drag one card onto another to swap their prizes.</p>
+    <div class="bar" style="margin-top:0;border:0;padding-top:0">
+      <button class="act primary" id="btnPrintCards">Print cards only</button>
+      <button class="act" id="btnAddCard">Add another card</button>
+    </div>
+    <datalist id="contestOpts">
+      <option value="Closest in 2"></option>
+      <option value="Closest to the pin"></option>
+      <option value="Closest in 3"></option>
+      <option value="Longest drive"></option>
+      <option value="Longest drive — ladies"></option>
+      <option value="Longest putt"></option>
+      <option value="Closest to the line"></option>
+      <option value="Straightest drive"></option>
+    </datalist>
+    <div class="cards" id="cardDeck"></div>
   </div>
-  <datalist id="contestOpts">
-    <option value="Closest in 2"></option>
-    <option value="Closest to the pin"></option>
-    <option value="Closest in 3"></option>
-    <option value="Longest drive"></option>
-    <option value="Longest drive — ladies"></option>
-    <option value="Longest putt"></option>
-    <option value="Closest to the line"></option>
-    <option value="Straightest drive"></option>
-  </datalist>
-  <div class="cards" id="cardDeck"></div>
+</section>
+
+<section id="p-auction" role="tabpanel" aria-labelledby="tab-auction" hidden>
+  <h2 class="sec">Auction items</h2>
+  <p class="note">Items up for the silent auction. Bid at the scorer's table.</p>
+  <div class="prizeadd admin-only">
+    <input type="text" id="auctionItemIn" placeholder="Item" aria-label="Auction item">
+    <input type="text" id="auctionSponsorIn" placeholder="Sponsor / business" aria-label="Sponsor">
+    <input type="text" id="auctionContactIn" placeholder="Donated by" aria-label="Donated by">
+    <button class="act" id="btnAddAuction">Add item</button>
+  </div>
+  <div class="auctionlist" id="auctionList"></div>
 </section>
 
 <section id="p-carts" role="tabpanel" aria-labelledby="tab-carts" hidden>
