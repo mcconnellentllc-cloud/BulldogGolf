@@ -233,13 +233,16 @@ input.name:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 2px rgba(1
 .prizetag button:hover{color:var(--red);background:#FAEDEC}
 .prizeempty{font-family:var(--mono);font-size:12px;color:var(--marker-soft)}
 
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:18px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media (max-width:700px){.cards{grid-template-columns:1fr}}
 .prizetag{cursor:grab}
 .prizetag:active{cursor:grabbing}
 .prizetag.dragging{opacity:.35}
 .pcard.dragging{opacity:.35}
 .pcard.over{box-shadow:0 0 0 2px var(--green)}
-.pcard{cursor:grab;width:100%;background:#fff;border:1px solid var(--board-edge);box-shadow:var(--shadow);padding:6%;display:flex;flex-direction:column;border-top:6px solid var(--red)}
+.pcard{position:relative;cursor:grab;width:100%;background:#fff;border:1px solid var(--board-edge);box-shadow:var(--shadow);padding:6%;display:flex;flex-direction:column;border-top:6px solid var(--red)}
+.pc-logo{position:absolute;top:14px;right:14px;width:64px;height:64px;object-fit:contain;z-index:2;pointer-events:none;opacity:.95}
+.pc-space{flex:1;min-height:1.4in}
 td.mh{font-weight:800;font-size:17px}
 td.sub{font-size:11.5px}
 #masterTable{min-width:720px}
@@ -308,6 +311,48 @@ button.act:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 }
 @media print{nav.tabs,.bar,.saveline,p.note,.grip,.rsw,.feeset{display:none}section[hidden]{display:block !important;break-before:page}body{background:#fff}.peg,.tcard,.stat,.tscroll{box-shadow:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+/* --- scorecard: two rounds on one page, strong grid --- */
+#cardTable{min-width:1080px;font-size:12px}
+#cardTable th,#cardTable td{padding:4px 3px}
+#cardTable th{font-size:10px;letter-spacing:.08em}
+#cardTable td.team,#cardTable th.team{min-width:90px;max-width:110px;padding:6px 8px;position:sticky;left:0;z-index:2;text-align:left;font-family:var(--sans);font-weight:700;font-size:13px;background:#F5F6F4}
+#cardTable thead th.team{z-index:3}
+/* alternating hole columns */
+#cardTable td.h1,#cardTable td.h3,#cardTable td.h5,#cardTable td.h7,#cardTable td.h9,
+#cardTable th.h1,#cardTable th.h3,#cardTable th.h5,#cardTable th.h7,#cardTable th.h9{background:#F0F2F0}
+/* R2 half warmer tint */
+#cardTable td.r2,#cardTable th.r2{background:#FBF5F5}
+#cardTable td.r2.h1,#cardTable td.r2.h3,#cardTable td.r2.h5,#cardTable td.r2.h7,#cardTable td.r2.h9,
+#cardTable th.r2.h1,#cardTable th.r2.h3,#cardTable th.r2.h5,#cardTable th.r2.h7,#cardTable th.r2.h9{background:#F3E9E9}
+/* thick divider between R1 and R2 halves */
+#cardTable td.r2.h1,#cardTable th.r2.h1,#cardTable th.r2grp{border-left:3px solid var(--marker)}
+/* group headers */
+#cardTable th.r1grp{background:#E6EAE6;border-bottom:2px solid var(--marker);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;padding:8px 4px}
+#cardTable th.r2grp{background:#F0E4E4;border-bottom:2px solid var(--marker);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;padding:8px 4px}
+#cardTable th.grandhd{background:var(--marker);color:#fff;border-left:3px solid var(--marker);font-weight:800}
+/* sub cells (Out / In) */
+#cardTable td.sub{background:#E3E1DC;font-weight:800;color:var(--marker);min-width:36px}
+#cardTable td.r2.sub{background:#E7DFDF}
+#cardTable th.sub{background:#D8D6D1;font-weight:800}
+#cardTable th.r2.sub{background:#DBD1D1}
+/* grand total */
+#cardTable td.grand{background:var(--marker);color:#fff;font-weight:800;min-width:42px;border-left:3px solid var(--marker)}
+#cardTable tr.parrow td.grand{background:var(--marker);color:#fff}
+/* +/- */
+#cardTable td.rel{background:#EEEDEA;font-weight:800;min-width:38px}
+/* par row */
+#cardTable tr.parrow td{color:var(--marker);font-weight:700;border-bottom:2px solid var(--marker)}
+#cardTable tr.parrow td.team{background:var(--marker);color:#fff}
+/* input sizing inside the grid */
+#cardTable input.score,#cardTable input.par{width:30px;padding:3px 0;font-size:13px;font-weight:600;border:1px solid transparent;background:transparent;color:var(--marker);text-align:center;border-radius:2px}
+#cardTable input.score:hover,#cardTable input.par:hover{border-color:var(--rule);background:#fff}
+/* focused row highlight — modern browsers */
+#cardTable tbody tr:has(input:focus) td:not(.team):not(.grand){background:#FFF6DC !important}
+/* focused input — strong red */
+#cardTable input.score:focus,#cardTable input.par:focus{outline:0;border:2px solid var(--red) !important;background:#fff !important;box-shadow:0 0 0 3px rgba(200,16,46,.3);position:relative;z-index:4}
+/* row hover */
+#cardTable tbody tr:hover td:not(.team):not(.grand):not(.rel){background:#FAFAF7}
 
 /* admin portal — kept intentionally low-key */
 .adminlogo{

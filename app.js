@@ -213,21 +213,49 @@ function renderTeeTotals(){
     <div class="tt good"><div class="k">Mulligan money</div><div class="v">${money(fieldMulls()*MULL_FEE)}</div></div>`;
 }
 
-/* ---------- scorecard ---------- */
+/* ---------- scorecard — both rounds on one page ---------- */
 window.renderCard = function renderCard(){
-  const tee = ROUND_TEE[cardRound], yds = TEES[tee], red = TEES.Red;
   document.getElementById("cardTeeLine").innerHTML =
-    `Round ${cardRound+1}: men play <b class="${teeClass(tee)}">${tee}</b>, ${yardTot(tee)} yds. Ladies play <b class="tee-r">Red</b>, ${yardTot("Red")} yds — both rounds. Scramble means one team score per hole regardless of tee.`;
+    `R1 men play <b class="tee-w">White</b> ${yardTot("White")} yds &middot; R2 men play <b class="tee-b">Blue</b> ${yardTot("Blue")} yds &middot; Ladies play <b class="tee-r">Red</b> ${yardTot("Red")} yds, both rounds.`;
 
-  const head = `<thead><tr><th class="team">Team</th>${state.par.map((_,i)=>`<th>${i+1}</th>`).join("")}<th>Out</th><th>+/&minus;</th></tr></thead>`;
-  const rowY = `<tr class="yardrow"><td class="team">${tee} yds</td>${yds.map(y=>`<td>${y}</td>`).join("")}<td>${yardTot(tee)}</td><td></td></tr>`;
-  const rowR = `<tr class="yardrow redrow"><td class="team">Red yds</td>${red.map(y=>`<td>${y}</td>`).join("")}<td>${yardTot("Red")}</td><td></td></tr>`;
-  const rowP = `<tr class="parrow"><td class="team">Par</td>${state.par.map((p,i)=>`<td><input class="par" data-h="${i}" inputmode="numeric" value="${p??""}" aria-label="Par hole ${i+1}"></td>`).join("")}<td class="tot">${parTotal()}</td><td></td></tr>`;
-  const rows = state.teams.map((t,ti)=>{
-    const p = played(t,cardRound), r = rel(t,cardRound);
-    return `<tr><td class="team">${label(t)}</td>${t.scores[cardRound].map((s,hi)=>`<td><input class="score" data-t="${ti}" data-h="${hi}" inputmode="numeric" value="${s??""}" aria-label="${label(t)} round ${cardRound+1} hole ${hi+1}"></td>`).join("")}<td class="tot">${p?strokes(t,cardRound):"—"}</td><td class="rel ${relClass(r,p)}">${relText(r,p)}</td></tr>`;
+  const holeTh = round => state.par.map((_,i)=>`<th class="h${i+1} ${round}">${i+1}</th>`).join("");
+  const groupHead = `<tr class="grouphead">
+    <th class="team" rowspan="2">Team</th>
+    <th class="r1grp" colspan="10">Round 1 &middot; White</th>
+    <th class="r2grp" colspan="10">Round 2 &middot; Blue</th>
+    <th class="grandhd" colspan="2" rowspan="2">18</th>
+  </tr>`;
+  const holeHead = `<tr class="holehead">
+    ${holeTh("r1")}<th class="sub r1">Out</th>
+    ${holeTh("r2")}<th class="sub r2">In</th>
+  </tr>`;
+
+  const parRow = `<tr class="parrow" data-role="par">
+    <td class="team">Par</td>
+    ${state.par.map((p,i)=>`<td class="h${i+1} r1"><input class="par" data-h="${i}" inputmode="numeric" value="${p??""}" aria-label="Par hole ${i+1}"></td>`).join("")}
+    <td class="sub r1">${parTotal()}</td>
+    ${state.par.map((p,i)=>`<td class="h${i+1} r2"><input class="par" data-h="${i}" inputmode="numeric" value="${p??""}" aria-label="Par hole ${i+1} R2"></td>`).join("")}
+    <td class="sub r2">${parTotal()}</td>
+    <td class="grand" colspan="2">${parTotal()*2}</td>
+  </tr>`;
+
+  const teamRows = state.teams.map((t,ti)=>{
+    const p1=played(t,0), s1=strokes(t,0);
+    const p2=played(t,1), s2=strokes(t,1);
+    const pAll=p1+p2, sAll=s1+s2, rAll=rel18(t);
+    return `<tr data-role="team" data-t="${ti}">
+      <td class="team">${label(t)}</td>
+      ${t.scores[0].map((s,hi)=>`<td class="h${hi+1} r1"><input class="score" data-t="${ti}" data-r="0" data-h="${hi}" inputmode="numeric" value="${s??""}" aria-label="${label(t)} R1 hole ${hi+1}"></td>`).join("")}
+      <td class="sub r1">${p1?s1:"—"}</td>
+      ${t.scores[1].map((s,hi)=>`<td class="h${hi+1} r2"><input class="score" data-t="${ti}" data-r="1" data-h="${hi}" inputmode="numeric" value="${s??""}" aria-label="${label(t)} R2 hole ${hi+1}"></td>`).join("")}
+      <td class="sub r2">${p2?s2:"—"}</td>
+      <td class="grand">${pAll?sAll:"—"}</td>
+      <td class="rel ${relClass(rAll,pAll)}">${relText(rAll,pAll)}</td>
+    </tr>`;
   }).join("");
-  document.getElementById("cardTable").innerHTML = head+"<tbody>"+rowY+rowR+rowP+rows+"</tbody>";
+
+  document.getElementById("cardTable").innerHTML =
+    "<thead>"+groupHead+holeHead+"</thead><tbody>"+parRow+teamRows+"</tbody>";
 }
 
 /* ---------- leaderboard ---------- */
@@ -403,7 +431,8 @@ function renderCards(){
     const opts = ['<option value="">&mdash; prize &mdash;</option>']
       .concat(state.prizes.map((z,zi)=>`<option value="${zi}"${c.prize===z.prize?" selected":""}>${esc(z.prize)}</option>`)).join("");
     return `<div class="pcard" draggable="true" data-card="${ci}">
-      <div class="pc-rail">${esc(ev)}${dt?" &middot; "+esc(dt):""} &middot; F&amp;H Golf Course, Fleming CO</div>
+      <img class="pc-logo" src="/images/R.png" alt="" onerror="this.style.display='none'">
+      <div class="pc-rail">${esc(ev)}${dt?" &middot; "+esc(dt):""} &middot; F&amp;H Golf Course</div>
 
       <div class="pc-hole"><span>Hole</span><b>${h}</b></div>
 
@@ -418,9 +447,7 @@ function renderCards(){
         <div class="pc-credit">${[c.sponsor?esc(c.sponsor):"", c.contact?"Donated by "+esc(c.contact):""].filter(Boolean).join(" &nbsp;&middot;&nbsp; ")}</div>
       </div>
 
-      <div class="pc-lines">
-        ${Array.from({length:8},()=>'<div class="pc-line"><i></i></div>').join("")}
-      </div>
+      <div class="pc-space" aria-hidden="true"></div>
 
       <div class="pc-foot">Par ${par} &nbsp;&middot;&nbsp; Blue ${by} &nbsp;&middot;&nbsp; White ${wy} &nbsp;&middot;&nbsp; Red ${ry}</div>
 
@@ -428,16 +455,6 @@ function renderCards(){
         <div class="pt-field wide">
           <label for="pz${ci}">Prize on this hole</label>
           <select class="cprize" id="pz${ci}" data-c="${ci}">${opts}</select>
-        </div>
-        <div class="pt-field wide">
-          <label for="ct${ci}">Contest</label>
-          <input class="ccontest" id="ct${ci}" list="contestOpts" data-c="${ci}" value="${esc(c.contest)}" placeholder="Contest">
-        </div>
-        <div class="pt-field">
-          <label for="hl${ci}">Hole</label>
-          <select class="chole" id="hl${ci}" data-c="${ci}">
-            ${Array.from({length:HOLES},(_,k)=>`<option value="${k+1}"${h===k+1?" selected":""}>${k+1}</option>`).join("")}
-          </select>
         </div>
         <div class="pt-field wide">
           <label for="sp${ci}">Sponsor</label>
@@ -630,11 +647,13 @@ document.addEventListener("input", e=>{
   const el=e.target;
   if(el.classList.contains("score")){
     const v=el.value.trim(), n=v===""?null:parseInt(v,10);
-    state.teams[+el.dataset.t].scores[cardRound][+el.dataset.h]=(n!==null&&!isNaN(n)&&n>0)?n:null;
+    const r = +(el.dataset.r || 0), h = +el.dataset.h;
+    state.teams[+el.dataset.t].scores[r][h]=(n!==null&&!isNaN(n)&&n>0)?n:null;
     refreshTotals();
   } else if(el.classList.contains("par")){
     const n=parseInt(el.value,10);
     state.par[+el.dataset.h]=isNaN(n)?0:n;
+    document.querySelectorAll(`#cardTable input.par[data-h="${el.dataset.h}"]`).forEach(inp=>{ if(inp!==el) inp.value = el.value; });
     refreshTotals();
   } else if(el.classList.contains("pname")){
     state.teams[+el.dataset.t].players[+el.dataset.p].n=el.value;
@@ -655,26 +674,37 @@ document.addEventListener("input", e=>{
   } else if(el.id==="evtName"){
     state.event=el.textContent.trim();
     document.querySelectorAll(".pc-rail").forEach(r=>{
-      r.innerHTML = esc(state.event||"F&H Scramble")+(state.date&&state.date!=="—"?" &middot; "+esc(state.date):"")+" &middot; F&amp;H Golf Course, Fleming CO";
+      r.innerHTML = esc(state.event||"F&H Scramble")+(state.date&&state.date!=="—"?" &middot; "+esc(state.date):"")+" &middot; F&amp;H Golf Course";
     });
     renderMaster();
   }
   else if(el.id==="evtDate"){
     state.date=el.textContent.trim();
     document.querySelectorAll(".pc-rail").forEach(r=>{
-      r.innerHTML = esc(state.event||"F&H Scramble")+(state.date&&state.date!=="—"?" &middot; "+esc(state.date):"")+" &middot; F&amp;H Golf Course, Fleming CO";
+      r.innerHTML = esc(state.event||"F&H Scramble")+(state.date&&state.date!=="—"?" &middot; "+esc(state.date):"")+" &middot; F&amp;H Golf Course";
     });
   }
 });
 function refreshTotals(){
-  const rows=document.querySelectorAll("#cardTable tbody tr");
-  rows[2].querySelector(".tot").textContent=parTotal();
+  const parRow = document.querySelector('#cardTable tr[data-role="par"]');
+  if(parRow){
+    const pt = parTotal();
+    parRow.querySelectorAll('.sub').forEach(el => el.textContent = pt);
+    const g = parRow.querySelector('.grand');
+    if(g) g.textContent = pt * 2;
+  }
   state.teams.forEach((t,i)=>{
-    const tr=rows[i+HEADROWS]; if(!tr) return;
-    const p=played(t,cardRound), r=rel(t,cardRound);
-    tr.querySelector(".tot").textContent=p?strokes(t,cardRound):"—";
-    const el=tr.querySelector(".rel");
-    el.textContent=relText(r,p); el.className="rel "+relClass(r,p);
+    const tr = document.querySelector(`#cardTable tr[data-role="team"][data-t="${i}"]`);
+    if(!tr) return;
+    const p1=played(t,0), s1=strokes(t,0);
+    const p2=played(t,1), s2=strokes(t,1);
+    const pAll=p1+p2, sAll=s1+s2, rAll=rel18(t);
+    const sub1=tr.querySelector('.sub.r1'), sub2=tr.querySelector('.sub.r2');
+    const grand=tr.querySelector('.grand'), relCell=tr.querySelector('.rel');
+    if(sub1) sub1.textContent = p1 ? s1 : "—";
+    if(sub2) sub2.textContent = p2 ? s2 : "—";
+    if(grand) grand.textContent = pAll ? sAll : "—";
+    if(relCell){ relCell.textContent = relText(rAll, pAll); relCell.className = "rel "+relClass(rAll, pAll); }
   });
   renderBoard();
 }
@@ -697,9 +727,10 @@ document.getElementById("btnShuffle")?.addEventListener("click",()=>{
   state.starts[1] = [...state.starts[0]];
   picked=null; renderTee(); flash("Starting positions redrawn.");
 });
-document.getElementById("btnClear").addEventListener("click",()=>{
-  state.teams.forEach(t=>t.scores[cardRound]=Array(HOLES).fill(null));
-  renderCard(); renderBoard(); flash("Round "+(cardRound+1)+" scores cleared.");
+document.getElementById("btnClear")?.addEventListener("click",()=>{
+  if(!confirm("Clear all scores for both rounds?")) return;
+  state.teams.forEach(t=>{ t.scores[0]=Array(HOLES).fill(null); t.scores[1]=Array(HOLES).fill(null); });
+  renderCard(); renderBoard(); flash("All scores cleared.");
 });
 function addPrize(){
   const pz=document.getElementById("prizeIn"), sp=document.getElementById("sponsorIn"), ct=document.getElementById("contactIn");
