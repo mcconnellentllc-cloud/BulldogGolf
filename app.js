@@ -71,7 +71,7 @@ const state = {
     donors:[
       "Dan Firme",
       "Bryce Bivens",
-      "Kendra Biesemier",
+      "Kendra Biesemeier",
       "Don and Amanda Mavis",
       "Jeff and Kortney Firme",
       "Chad and Amy Bamford",
@@ -111,7 +111,7 @@ const SEED = [
   ["Dean Michael","Jenny Michael","Aron Jones","Brandon Durbin"],
   ["Bryce Bivens","Seth Thompson","Wyatt Workman","Dillon Salyards"],
   ["Collyn Heinze","Trent Ham","Ryan Nolan","Brady Heinze"],
-  ["Kendra Biesemier","Kaytlyn Fetzer","Audree Edwards","Jess Beck"],
+  ["Kendra Biesemeier","Kaytlyn Fetzer","Audree Edwards","Jess Beck"],
   ["Lindsey Goddard","Krystal Koberstien","Kinsley Koberstien","Stephany Firme"],
   ["Owen Knode","Joey Gerk"],
   ["Ryland Wolff","Cash Workman","Madden Larson","Bodhi"],
@@ -120,7 +120,7 @@ const SEED = [
   ["Beau Starkebaum","Abe","Clinton Starkebaum","Morgan"],
   ["Dustin Mayhugh","Josh","Kirk","Sean"],
   ["Mike Davis","Dillan Buccelli","Tyler Mavis","Eli Molde"],
-  []
+  ["Matt McCabe"]
 ];
 SEED.forEach((names,i)=>{
   if(!state.teams[i]) return;
@@ -133,6 +133,62 @@ state.teams.forEach(t=>{
 });
 
 buildStart();
+
+/* ============================================================
+   One-time seed of the paper scorecards from the 2025 event.
+   Keyed by 0-based team index (Team 01 = 0, Team 22 = 21).
+   ensureScores() applies these only when no team has any score
+   AND state.scoresSeeded is still false. Once seeded (or once
+   real scores exist), the flag flips true and this never runs
+   again — so clearing scores by hand won't re-seed them.
+   ============================================================ */
+const SEEDED_SCORES = {
+  0:  { r1:[3,3,3,4,4,4,4,3,4], r2:[4,4,4,4,4,4,4,3,4] },  // K. McConnell — 67
+  1:  { r1:[4,4,5,4,4,5,4,3,4], r2:[4,4,5,4,6,4,4,3,5] },  // S. Statz — 76
+  2:  { r1:[4,3,4,4,4,4,4,2,4], r2:[4,3,3,4,4,4,3,3,5] },  // D. Firme — 66
+  3:  { r1:[3,4,3,4,4,3,3,3,4], r2:[5,3,4,4,5,4,5,3,5] },  // C. Firme — 69
+  4:  { r1:[4,4,4,5,6,4,4,3,4], r2:[4,2,4,4,4,5,4,3,6] },  // C. Cochran — 74
+  5:  { r1:[4,4,3,5,4,5,4,4,5], r2:[4,3,4,5,4,4,4,3,6] },  // J. Kinzie — 75
+  6:  { r1:[5,3,3,6,5,5,7,3,6], r2:[5,5,4,5,5,5,5,3,5] },  // S. Firme — 85
+  7:  { r1:[4,3,4,5,5,3,4,3,5], r2:[4,4,3,3,5,5,4,3,5] },  // R. Horton — 72
+  8:  { r1:[4,4,3,5,6,5,7,4,6], r2:[5,4,5,null,null,null,null,null,null] }, // D. Horton — DNF R2
+  9:  { r1:[4,3,4,3,4,4,4,3,4], r2:[4,3,3,4,4,4,4,3,5] },  // D. Michael — 67
+  10: { r1:[4,3,3,4,3,4,4,3,4], r2:[4,3,4,4,4,4,3,3,4] },  // B. Bivins — 65
+  11: { r1:[4,3,4,4,5,4,3,3,5], r2:[3,3,4,4,4,4,4,3,5] },  // B. Heinz — 69
+  12: { r1:[3,4,4,5,4,5,4,4,4], r2:[4,4,4,5,5,5,4,4,5] },  // Bressemeier — 77
+  13: { r1:[5,4,3,4,5,5,4,3,5], r2:[4,3,4,5,5,4,5,4,5] },  // L. Goddard — 77
+  14: { r1:[3,3,3,3,4,4,4,3,4], r2:[4,3,3,3,4,4,4,3,4] },  // D. Knode — 63
+  15: { r1:[3,3,3,3,4,3,4,2,4], r2:[3,2,3,4,4,4,4,4,4] },  // R. Wolff — 61 (leader)
+  16: { r1:[4,3,4,4,4,4,3,4,5], r2:[4,4,3,3,5,6,5,4,5] },  // G. Harms — 74
+  17: { r1:[3,3,3,3,4,3,4,3,4], r2:[4,4,3,4,4,4,3,3,4] },  // J. Chapdelaine — 63
+  18: { r1:[4,4,5,4,5,5,4,4,4], r2:[4,3,4,5,4,4,4,3,5] },  // B. Starkebaum — 75
+  19: { r1:[3,3,3,3,4,4,3,4,4], r2:[3,3,3,4,4,4,3,4,4] },  // D. Mayhugh — 63
+  20: { r1:[5,3,3,4,4,5,5,4,5], r2:[4,4,4,4,4,4,5,3,5] },  // M. Davis — 75
+  21: { r1:[4,3,2,4,5,4,3,3,5], r2:[4,4,4,4,4,4,4,4,5] }   // M. McCabe — 70 (Team 22 seat)
+};
+function ensureScores(){
+  if(state.scoresSeeded) return false;
+  const anyScored = state.teams.some(t => t.scores.some(round => round.some(s => s !== null)));
+  if(anyScored){ state.scoresSeeded = true; return true; }
+  const pad = arr => { const out = arr.slice(0, HOLES); while(out.length < HOLES) out.push(null); return out; };
+  Object.entries(SEEDED_SCORES).forEach(([idx, sc]) => {
+    const i = +idx, team = state.teams[i];
+    if(!team) return;
+    team.scores[0] = pad(sc.r1);
+    team.scores[1] = pad(sc.r2);
+  });
+  // Roster nudges to match the actual card names when we seed scores:
+  //   Team 13 spelling correction (Biesemier → Biesemeier)
+  //   Team 22 first player Matt McCabe if seat is empty
+  if(state.teams[12] && state.teams[12].players[0] && state.teams[12].players[0].n === "Kendra Biesemier"){
+    state.teams[12].players[0].n = "Kendra Biesemeier";
+  }
+  if(state.teams[21] && state.teams[21].players[0] && !state.teams[21].players[0].n.trim()){
+    state.teams[21].players[0].n = "Matt McCabe";
+  }
+  state.scoresSeeded = true;
+  return true;
+}
 
 state.cards[0].contest = "Closest in 2";
 state.cards[1].contest = "Closest in 1";
@@ -1116,6 +1172,7 @@ function hydrate(d){
       organizers: clean(d.thanks.organizers)
     };
   }
+  if(typeof d.scoresSeeded === "boolean") state.scoresSeeded = d.scoresSeeded;
 
   state.teams = d.teams.map(t => {
     let sc = t.scores;
@@ -1153,18 +1210,22 @@ async function loadState(){
     if(!r.ok) throw new Error("HTTP " + r.status);
     const j = await r.json();
     if(j && j.data && hydrate(j.data)){
+      ensureScores();
       renderAll(); cacheLocal();
       lastSaved = j.updatedAt || new Date().toISOString();
       setStatus("Loaded from Airtable", "ok");
       return;
     }
+    if(ensureScores()) renderAll();
     setStatus("New tournament — nothing saved yet", "warn");
   } catch(err){
     const local = readLocal();
     if(local && hydrate(local)){
+      ensureScores();
       renderAll();
       setStatus("Offline — using this device's copy", "warn");
     } else {
+      if(ensureScores()) renderAll();
       setStatus("Offline — starting fresh", "warn");
     }
   }
